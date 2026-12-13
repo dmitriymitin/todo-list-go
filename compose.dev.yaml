@@ -1,0 +1,22 @@
+services:
+  todoapp-postgres-migrate:
+    volumes:
+      - ./server/migrations:/migrations:ro
+
+  todoapp-postgres-port-forwarder:
+    image: alpine/socat:1.8.1.3
+    container_name: todoapp-postgres-port-forwarder
+
+    profiles:
+      - debug
+
+    depends_on:
+      todoapp-postgres:
+        condition: service_healthy
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    command:
+      - "TCP-LISTEN:5432,fork,reuseaddr"
+      - "TCP-CONNECT:todoapp-postgres:5432"
