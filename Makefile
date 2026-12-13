@@ -1,8 +1,6 @@
-include .env
-export
-
 export PROJECT_ROOT := $(CURDIR)
 
+MIGRATIONS_HOST_DIR := ./server/migrations
 COMPOSE_DEV := docker compose -f compose.yaml -f compose.dev.yaml
 
 include $(wildcard __make__/*.mk)
@@ -13,7 +11,7 @@ env-up:
 
 .PHONY: env-stop
 env-stop:
-	$(COMPOSE_DEV) stop
+	$(COMPOSE_DEV) --profile debug stop
 
 .PHONY: env-down
 env-down:
