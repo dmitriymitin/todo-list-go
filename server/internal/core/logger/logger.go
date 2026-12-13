@@ -61,6 +61,13 @@ func New(config Config) (*Logger, error) {
 	}, nil
 }
 
+func (l *Logger) With(fields ...zap.Field) *Logger {
+	return &Logger{
+		Logger: l.Logger.With(fields...),
+		file:   l.file,
+	}
+}
+
 func (l *Logger) Close() {
 	if err := l.file.Sync(); err != nil {
 		fmt.Fprintln(os.Stderr, "failed to sync application logger:", err)
