@@ -1,3 +1,7 @@
+.PHONY: server-go-run
+server-go-run:
+	go run ./server/cmd/todoapp/main.go
+
 .PHONY: server-migrate-create
 server-migrate-create:
 	@if [ -z "$(seq)" ]; then \
