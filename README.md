@@ -43,4 +43,21 @@
 
 ### Запуск сервисов
 
-TODO: Описать порядок запуска сервисов.
+1. Создайте локальный файл конфигурации.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Заполните `POSTGRES_DB`, `POSTGRES_USER` и `POSTGRES_PASSWORD` в `.env`.
+3. Запустите PostgreSQL и примените миграции.
+
+   ```bash
+   make env-up && make server-migrate-up
+   ```
+
+`make env-up` дожидается готовности PostgreSQL. `make server-migrate-up` применяет миграции к уже запущенной базе.
+
+Для локального подключения к базе на `127.0.0.1:5432` выполните `make env-port-forwarder-up`. Чтобы выключить только проброс порта, выполните `make env-port-forwarder-down`.
+
+Для остановки окружения и удаления контейнеров выполните `make env-down`.

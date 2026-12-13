@@ -29,10 +29,15 @@ services:
       todoapp-postgres:
         condition: service_healthy
 
+    environment:
+      PGUSER: "${POSTGRES_USER}"
+      PGPASSWORD: "${POSTGRES_PASSWORD}"
+      PGDATABASE: "${POSTGRES_DB}"
+
     entrypoint:
-      - "migrate"
-      - "-path=/migrations"
-      - "-database=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@todoapp-postgres:5432/${POSTGRES_DB}?sslmode=disable"
+      - migrate
+      - -path=/migrations
+      - -database=postgres://todoapp-postgres:5432?sslmode=disable
 
 volumes:
   postgres_data:

@@ -9,7 +9,7 @@ include $(wildcard __make__/*.mk)
 
 .PHONY: env-up
 env-up:
-	$(COMPOSE_DEV) up -d
+	$(COMPOSE_DEV) up --wait
 
 .PHONY: env-stop
 env-stop:
@@ -17,7 +17,7 @@ env-stop:
 
 .PHONY: env-down
 env-down:
-	$(COMPOSE_DEV) down
+	$(COMPOSE_DEV) --profile debug down
 
 .PHONY: env-cleanup
 env-cleanup:
