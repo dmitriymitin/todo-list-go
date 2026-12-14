@@ -16,20 +16,20 @@ func Trace() Middleware {
 			rw := core_http_response.NewResponseWriter(w)
 
 			before := time.Now()
+			method := zap.String("method", r.Method)
 			log.Debug(
 				">>> incoming HTTP request",
 				zap.Time("time", before.UTC()),
-				zap.String("method", r.Method), zap.String("url", r.URL.String()),
+				method, zap.String("url", r.URL.String()),
 			)
 
 			next.ServeHTTP(rw, r)
 
-			latency := zap.Duration("latency", time.Now().Sub(before))
 			log.Debug(
 				"<<< done HTTP request",
-				latency,
 				zap.Int("statusCode", rw.GetStatusCodeOrPanic()),
-				zap.String("method", r.Method), zap.String("url", r.URL.String()),
+				zap.Duration("latency", time.Now().Sub(before)),
+				method, zap.String("url", r.URL.String()),
 			)
 		})
 	}
