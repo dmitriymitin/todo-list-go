@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
-	core_transport_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
+	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
 func Panic() Middleware {
@@ -12,7 +12,7 @@ func Panic() Middleware {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			l := core_logger.FromContext(r.Context())
 
-			responseHandler := core_transport_http_response.NewHTTPResponseHandler(l, w)
+			responseHandler := core_http_response.NewHTTPResponseHandler(l, w)
 
 			defer func() {
 				if p := recover(); p != nil {
