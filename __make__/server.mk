@@ -1,6 +1,6 @@
 .PHONY: server-go-run
 server-go-run:
-	go run ./server/cmd/todoapp/main.go
+	cd server && go mod tidy && go run ./cmd/todoapp/main.go
 
 .PHONY: server-migrate-create
 server-migrate-create:

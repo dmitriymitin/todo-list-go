@@ -15,7 +15,7 @@ func NewConfig() (Config, error) {
 	var config Config
 
 	if err := envconfig.Process("", &config); err != nil {
-		return Config{}, fmt.Errorf("process env config: %w", err)
+		return Config{}, fmt.Errorf("process env config logger: %w", err)
 	}
 
 	return config, nil
@@ -25,7 +25,7 @@ func MustNewConfig() Config {
 	config, err := NewConfig()
 
 	if err != nil {
-		err := fmt.Errorf("get new logger config: %w", err)
+		err = fmt.Errorf("get new logger config: %w", err)
 		panic(err)
 	}
 
