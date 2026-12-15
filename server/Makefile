@@ -5,7 +5,7 @@ COMPOSE_DEV := docker compose --env-file ../.env -f compose.yaml -f compose.dev.
 
 .PHONY: server-go-run
 server-go-run:
-	go mod tidy && go tool godotenv -f ../.env go run ./cmd/todoapp
+	go mod tidy && go tool godotenv -f .env go run ./cmd/todoapp
 
 .PHONY: migrate-create
 migrate-create:

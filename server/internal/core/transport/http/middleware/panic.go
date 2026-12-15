@@ -12,7 +12,7 @@ func Panic() Middleware {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			l := core_logger.FromContext(r.Context())
 
-			responseHandler := core_http_response.NewHTTPResponseHandler(l, w)
+			responseHandler := core_http_response.NewHandler(l, w)
 
 			defer func() {
 				if p := recover(); p != nil {

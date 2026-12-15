@@ -9,23 +9,19 @@ import (
 	"go.uber.org/zap"
 )
 
-type HTTPResponseHandler struct {
+type Handler struct {
 	log *core_logger.Logger
 	w   http.ResponseWriter
 }
 
-func NewHTTPResponseHandler(log *core_logger.Logger, w http.ResponseWriter) *HTTPResponseHandler {
-	return &HTTPResponseHandler{
+func NewHandler(log *core_logger.Logger, w http.ResponseWriter) *Handler {
+	return &Handler{
 		log: log,
 		w:   w,
 	}
 }
 
-func (h *HTTPResponseHandler) ErrorResponse(
-	statusCode int,
-	code ErrorCode,
-	message string,
-) {
+func (h *Handler) ErrorResponse(statusCode int, code ErrorCode, message string) {
 	h.w.Header().Set("Content-Type", "application/json")
 	h.w.WriteHeader(statusCode)
 
@@ -39,7 +35,7 @@ func (h *HTTPResponseHandler) ErrorResponse(
 	}
 }
 
-func (h *HTTPResponseHandler) PanicResponse(p any, msg string) {
+func (h *Handler) PanicResponse(p any, msg string) {
 	err := fmt.Errorf("unexpected panic: %v", p)
 
 	h.log.Error(msg, zap.Error(err))
