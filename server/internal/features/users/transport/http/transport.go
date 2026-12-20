@@ -1,19 +1,22 @@
 package users_transport_http
 
 import (
-	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
+	"context"
+
+	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
 	core_http_server "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/server"
 )
 
 type UsersHTTPHandler struct {
-	logger *core_logger.Logger
-
 	usersService UsersService
 }
 
-type UsersService interface{}
+type UsersService interface {
+	CreateUser(ctx context.Context, user domain.User) (int64, error)
+	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain.User, error)
+}
 
-func NewUsersHTTPHandler(usersService UsersService) *UsersHTTPHandler {
+func NewHandler(usersService UsersService) *UsersHTTPHandler {
 	return &UsersHTTPHandler{
 		usersService: usersService,
 	}
@@ -24,6 +27,10 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 		{
 			Pattern: "POST /users",
 			Handler: h.CreateUser,
+		},
+		{
+			Pattern: "GET /users",
+			Handler: h.GetUsers,
 		},
 	}
 }

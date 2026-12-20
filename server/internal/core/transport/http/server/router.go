@@ -12,19 +12,19 @@ var (
 	ApiVersion3 = ApiVersion("v3")
 )
 
-type APIVersionRouter struct {
+type Router struct {
 	*http.ServeMux
 	apiVersion ApiVersion
 }
 
-func NewAPIVersionRouter(apiVersion ApiVersion) *APIVersionRouter {
-	return &APIVersionRouter{
+func NewRouter(apiVersion ApiVersion) *Router {
+	return &Router{
 		ServeMux:   http.NewServeMux(),
 		apiVersion: apiVersion,
 	}
 }
 
-func (r *APIVersionRouter) RegisterRoutes(routes ...Route) {
+func (r *Router) RegisterRoutes(routes ...Route) {
 	for _, route := range routes {
 		r.Handle(route.Pattern, route.Handler)
 	}

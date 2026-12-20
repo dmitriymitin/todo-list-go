@@ -8,7 +8,11 @@ import (
 	"syscall"
 
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
+	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
+	core_http_middleware "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/middleware"
 	core_http_server "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/server"
+	users_postgres_repository "github.com/dmitriymitin/todo-list-go/internal/features/users/repository/postgres"
+	users_service "github.com/dmitriymitin/todo-list-go/internal/features/users/service"
 	users_transport_http "github.com/dmitriymitin/todo-list-go/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
@@ -20,29 +24,44 @@ func main() {
 	)
 	defer cancel()
 
-	logger, err := core_logger.New(core_logger.MustNewConfig())
+	log, err := core_logger.New(core_logger.MustNewConfig())
 	if err != nil {
 		fmt.Println("failed to init application logger: ", err)
 		os.Exit(1)
 	}
-	defer logger.Close()
+	defer log.Close()
 
-	logger.Debug("Starting ToDo application!")
+	log.Debug("initializing postgres connection pool")
+	poolConfig := core_postgres_pool.MustNewConfig()
+	pool, err := core_postgres_pool.NewConnectionPool(ctx, poolConfig)
+	if err != nil {
+		log.Fatal("failed to init application connection pool: ", zap.Error(err))
+	}
+	defer pool.Close()
 
-	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(nil)
-	userRoutes := usersTransportHTTP.Routes()
+	// users
+	log.Debug("initializing feature", zap.String("feature", "users"))
+	usersRepositoryPostgres := users_postgres_repository.New(pool)
+	usersService := users_service.New(usersRepositoryPostgres)
+	usersTransportHTTP := users_transport_http.NewHandler(usersService)
 
-	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
-	apiVersionRouter.RegisterRoutes(userRoutes...)
-
+	// server
+	log.Debug("initializing HTTP server")
 	httpServer := core_http_server.New(
 		core_http_server.MustNewConfig(),
-		logger,
+		log,
+		[]core_http_middleware.Middleware{
+			core_http_middleware.RequestID(),
+			core_http_middleware.Logger(log),
+			core_http_middleware.Panic(),
+			core_http_middleware.Trace(),
+		},
 	)
-
-	httpServer.RegisterAPIRouters(apiVersionRouter)
+	apiRouter := core_http_server.NewRouter(core_http_server.ApiVersion1)
+	apiRouter.RegisterRoutes(usersTransportHTTP.Routes()...)
+	httpServer.RegisterRouter(apiRouter)
 
 	if err := httpServer.Run(ctx); err != nil {
-		logger.Error("HTTP Server run error", zap.Error(err))
+		log.Error("HTTP Server run error", zap.Error(err))
 	}
 }

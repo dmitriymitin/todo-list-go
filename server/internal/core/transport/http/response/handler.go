@@ -5,34 +5,44 @@ import (
 	"fmt"
 	"net/http"
 
+	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
 	"go.uber.org/zap"
 )
 
 type Handler struct {
 	log *core_logger.Logger
-	w   http.ResponseWriter
+	rw  http.ResponseWriter
 }
 
-func NewHandler(log *core_logger.Logger, w http.ResponseWriter) *Handler {
+func NewHandler(log *core_logger.Logger, rw http.ResponseWriter) *Handler {
 	return &Handler{
 		log: log,
-		w:   w,
+		rw:  rw,
 	}
 }
 
-func (h *Handler) ErrorResponse(statusCode int, code ErrorCode, message string) {
-	h.w.Header().Set("Content-Type", "application/json")
-	h.w.WriteHeader(statusCode)
+func (h *Handler) JsonResponse(responseBody any, statusCode int) {
+	h.rw.Header().Set("Content-Type", "application/json")
 
-	response := ErrorResponse{
-		Code:    code,
-		Message: message,
-	}
+	h.rw.WriteHeader(statusCode)
 
-	if err := json.NewEncoder(h.w).Encode(response); err != nil {
-		h.log.Error("write HTTP response failed", zap.Error(err))
+	if err := json.NewEncoder(h.rw).Encode(&responseBody); err != nil {
+		h.log.Error("write HTTP response", zap.Error(err))
 	}
+}
+
+func (h *Handler) ErrorResponse(err error, msg string) {
+
+	statusCode, logFunc := getErrorPropertiesByError(err, h.log)
+	logFunc(msg, zap.Error(err))
+
+	h.JsonResponse(
+		errorResponse{
+			Message: msg,
+		},
+		statusCode,
+	)
 }
 
 func (h *Handler) PanicResponse(p any, msg string) {
@@ -41,8 +51,7 @@ func (h *Handler) PanicResponse(p any, msg string) {
 	h.log.Error(msg, zap.Error(err))
 
 	h.ErrorResponse(
-		http.StatusInternalServerError,
-		ErrorCodeInternalServerError,
+		core_errors.ErrCodeInternalServerError,
 		"Internal server error",
 	)
 }

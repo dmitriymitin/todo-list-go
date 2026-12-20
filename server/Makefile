@@ -1,10 +1,11 @@
 MIGRATIONS_HOST_DIR := ./migrations
-COMPOSE_DEV := docker compose --env-file ../.env -f compose.yaml -f compose.dev.yaml
+COMPOSE_DEV := docker compose --env-file .env -f compose.yaml -f compose.dev.yaml
 
 .DEFAULT_GOAL := server-go-run
 
 .PHONY: server-go-run
 server-go-run:
+	export POSTGRES_HOST=localhost && \
 	go mod tidy && go tool godotenv -f .env go run ./cmd/todoapp
 
 .PHONY: migrate-create
