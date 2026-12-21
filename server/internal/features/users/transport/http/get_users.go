@@ -34,13 +34,15 @@ func (h *UsersHTTPHandler) GetUsers(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	users, err := h.usersService.GetUsers(ctx, queryParams.Limit, queryParams.Offset)
+	users, totalCount, err := h.usersService.GetUsers(ctx, queryParams.Limit, queryParams.Offset)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get users")
+		return
 	}
 
-	response := core_http_response.ListResponse[GetUserResponseItem]{
-		Items: usersDTOFromDomain(users),
+	response := core_http_response.PaginatedResponse[GetUserResponseItem]{
+		Items:      usersDTOFromDomain(users),
+		TotalCount: totalCount,
 	}
 	responseHandler.JsonResponse(response, http.StatusOK)
 }

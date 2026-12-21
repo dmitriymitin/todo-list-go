@@ -12,7 +12,7 @@ type UserService struct {
 
 type UsersRepository interface {
 	CreateUser(ctx context.Context, user domain.User) (int64, error)
-	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain.User, error)
+	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain.User, int, error)
 }
 
 func New(usersRepository UsersRepository) *UserService {

@@ -33,7 +33,6 @@ func (h *Handler) JsonResponse(responseBody any, statusCode int) {
 }
 
 func (h *Handler) ErrorResponse(err error, msg string) {
-
 	statusCode, logFunc := getErrorPropertiesByError(err, h.log)
 	logFunc(msg, zap.Error(err))
 

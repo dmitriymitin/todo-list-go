@@ -8,5 +8,4 @@ type PaginatedResponse[T any] struct {
 	ListResponse[T]
 
 	TotalCount int `json:"totalCount"`
-	TotalPages int `json:"totalPages"`
 }
