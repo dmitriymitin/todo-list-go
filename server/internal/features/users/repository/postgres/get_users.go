@@ -19,7 +19,7 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit *uint, offset *uin
 
 	var totalCount int
 	if err := r.pool.QueryRow(ctx, countQuery).Scan(&totalCount); err != nil {
-		return nil, 0, fmt.Errorf("get users count scan: %w", err)
+		return nil, 0, fmt.Errorf("get users count: %w", err)
 	}
 
 	query := `

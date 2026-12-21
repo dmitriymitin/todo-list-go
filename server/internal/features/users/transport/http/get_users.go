@@ -41,13 +41,13 @@ func (h *UsersHTTPHandler) GetUsers(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	response := core_http_response.PaginatedResponse[GetUserResponseItem]{
-		Items:      usersDTOFromDomain(users),
+		Items:      getUsersDTOFromDomain(users),
 		TotalCount: totalCount,
 	}
 	responseHandler.JsonResponse(response, http.StatusOK)
 }
 
-func userDTOFromDomain(user domain.User) GetUserResponseItem {
+func getUsersItemDTOFromDomain(user domain.User) GetUserResponseItem {
 	return GetUserResponseItem{
 		ID:          user.ID,
 		RowVersion:  user.RowVersion,
@@ -56,11 +56,11 @@ func userDTOFromDomain(user domain.User) GetUserResponseItem {
 	}
 }
 
-func usersDTOFromDomain(users []domain.User) []GetUserResponseItem {
+func getUsersDTOFromDomain(users []domain.User) []GetUserResponseItem {
 	result := make([]GetUserResponseItem, 0, len(users))
 
 	for _, user := range users {
-		result = append(result, userDTOFromDomain(user))
+		result = append(result, getUsersItemDTOFromDomain(user))
 	}
 
 	return result
