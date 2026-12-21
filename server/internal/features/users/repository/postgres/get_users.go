@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func (r *UsersRepository) GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain.User, int, error) {
+func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint) ([]domain.User, int, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOptTimeout())
 	defer cancel()
 

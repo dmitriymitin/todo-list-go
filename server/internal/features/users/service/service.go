@@ -12,8 +12,9 @@ type UsersService struct {
 
 type UsersRepository interface {
 	CreateUser(ctx context.Context, user domain.User) (int64, error)
-	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain.User, int, error)
+	GetUsers(ctx context.Context, limit uint, offset uint) ([]domain.User, int, error)
 	GetUser(ctx context.Context, userID int64) (domain.User, error)
+	DeleteUser(ctx context.Context, userID int64) error
 }
 
 func New(usersRepository UsersRepository) *UsersService {

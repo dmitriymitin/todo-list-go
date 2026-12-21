@@ -10,8 +10,8 @@ import (
 )
 
 type GetUsersQueryParams struct {
-	Limit  *uint `form:"limit"  validate:"omitempty,min=1,max=100"`
-	Offset *uint `form:"offset" validate:"omitempty"`
+	Limit  *uint `form:"limit"`
+	Offset *uint `form:"offset"`
 }
 
 type GetUserResponseItem struct {

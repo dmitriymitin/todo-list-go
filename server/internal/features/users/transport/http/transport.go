@@ -15,6 +15,7 @@ type UsersService interface {
 	CreateUser(ctx context.Context, user domain.User) (int64, error)
 	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain.User, int, error)
 	GetUser(ctx context.Context, userID int64) (domain.User, error)
+	DeleteUser(ctx context.Context, userID int64) error
 }
 
 func NewHandler(usersService UsersService) *UsersHTTPHandler {
@@ -34,8 +35,12 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 			Handler: h.GetUsers,
 		},
 		{
-			Pattern: "GET /user/{userId}",
+			Pattern: "GET /users/{id}",
 			Handler: h.GetUser,
+		},
+		{
+			Pattern: "DELETE /users/{id}",
+			Handler: h.DeleteUser,
 		},
 	}
 }

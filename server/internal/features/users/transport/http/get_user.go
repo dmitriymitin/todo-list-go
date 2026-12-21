@@ -25,13 +25,10 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke GetUser handler")
 
-	userIDParam := r.PathValue("userId")
+	userIDParam := r.PathValue("id")
 	userID, err := strconv.Atoi(userIDParam)
 	if err != nil {
-		responseHandler.ErrorResponse(
-			fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument),
-			"invalid user id",
-		)
+		responseHandler.ErrorResponse(fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument), "invalid user id")
 		return
 	}
 
