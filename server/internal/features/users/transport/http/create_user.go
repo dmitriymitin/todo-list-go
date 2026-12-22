@@ -3,7 +3,6 @@ package users_transport_http
 import (
 	"net/http"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
 	core_http_request "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/request"
@@ -44,10 +43,8 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JsonResponse(&response, http.StatusCreated)
 }
 
-func domainFromCreateUserDTO(dto CreateUserRequest) domain_user.User {
-	return domain_user.User{
-		ID:          domain.UnsetID,
-		RowVersion:  domain.UnsetRowVersion,
+func domainFromCreateUserDTO(dto CreateUserRequest) domain_user.UserCreateInput {
+	return domain_user.UserCreateInput{
 		FullName:    dto.FullName,
 		PhoneNumber: dto.PhoneNumber,
 	}

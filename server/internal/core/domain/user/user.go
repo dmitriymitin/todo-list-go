@@ -15,6 +15,7 @@ type UserCreateInput struct {
 }
 
 type UserPatch struct {
+	RowVersion  int64
 	FullName    domain.Optional[string]
 	PhoneNumber domain.Optional[string]
 }

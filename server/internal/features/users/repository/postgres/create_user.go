@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 )
 
@@ -23,7 +22,7 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain_user.UserC
 	var userId int64
 	err := row.Scan(&userId)
 	if err != nil {
-		return domain.UnsetID, fmt.Errorf("scan user error: %w", err)
+		return 0, fmt.Errorf("scan user error: %w", err)
 	}
 
 	return userId, nil
