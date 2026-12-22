@@ -40,19 +40,29 @@ func (u *User) Validate() error {
 	return nil
 }
 
-func (p *UserPatch) Validate() error {
-	if p.FullName.Present {
-		if p.FullName.Value == nil {
-			return fmt.Errorf("`FullName` cant be patched to NULL: %w", core_errors.ErrInvalidArgument)
-		}
+func (u *UserCreateInput) Validate() error {
+	if err := fullNameValidate(u.FullName); err != nil {
+		return err
+	}
 
-		if err := fullNameValidate(*p.FullName.Value); err != nil {
+	if u.PhoneNumber != nil {
+		if err := phoneNumberValidate(*u.PhoneNumber); err != nil {
 			return err
 		}
 	}
 
-	if p.PhoneNumber.Present && p.PhoneNumber.Value != nil {
-		if err := phoneNumberValidate(*p.PhoneNumber.Value); err != nil {
+	return nil
+}
+
+func (u *UserPatch) Validate() error {
+	if u.FullName.Present {
+		if err := fullNameValidate(*u.FullName.Value); err != nil {
+			return err
+		}
+	}
+
+	if u.PhoneNumber.Present && u.PhoneNumber.Value != nil {
+		if err := phoneNumberValidate(*u.PhoneNumber.Value); err != nil {
 			return err
 		}
 	}

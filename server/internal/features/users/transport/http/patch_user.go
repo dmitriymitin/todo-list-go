@@ -38,7 +38,7 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userPatch := userPatchFromPatchUserDTO(request)
+	userPatch := domainFromPatchUserDTO(request)
 	if err := h.usersService.PatchUser(ctx, int64(userID), userPatch); err != nil {
 		responseHandler.ErrorResponse(err, fmt.Sprintf("failed to patch user"))
 		return
@@ -47,9 +47,9 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.NoContentResponse()
 }
 
-func userPatchFromPatchUserDTO(dto PatchUserRequest) domain_user.UserPatch {
-	return domain_user.NewUserPatch(
-		dto.FullName.ToDomain(),
-		dto.PhoneNumber.ToDomain(),
-	)
+func domainFromPatchUserDTO(dto PatchUserRequest) domain_user.UserPatch {
+	return domain_user.UserPatch{
+		FullName:    dto.FullName.ToDomain(),
+		PhoneNumber: dto.PhoneNumber.ToDomain(),
+	}
 }

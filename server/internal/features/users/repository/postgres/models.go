@@ -12,5 +12,10 @@ type userModel struct {
 }
 
 func (u userModel) toDomain() domain_user.User {
-	return domain_user.NewUser(u.ID, u.RowVersion, u.FullName, u.PhoneNumber)
+	return domain_user.User{
+		ID:          u.ID,
+		RowVersion:  u.RowVersion,
+		FullName:    u.FullName,
+		PhoneNumber: u.PhoneNumber,
+	}
 }

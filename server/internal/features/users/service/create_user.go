@@ -8,7 +8,7 @@ import (
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 )
 
-func (s *UsersService) CreateUser(ctx context.Context, user domain_user.User) (int64, error) {
+func (s *UsersService) CreateUser(ctx context.Context, user domain_user.UserCreateInput) (int64, error) {
 	if err := user.Validate(); err != nil {
 		return domain.UnsetID, fmt.Errorf("create user validate: %w", err)
 	}
