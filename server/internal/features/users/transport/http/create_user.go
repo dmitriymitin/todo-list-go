@@ -4,14 +4,15 @@ import (
 	"net/http"
 
 	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
 	core_http_request "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/request"
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
 type CreateUserRequest struct {
-	FullName    string  `json:"fullName"    validate:"required,min=3,max=100"`
-	PhoneNumber *string `json:"phoneNumber" validate:"omitempty,min=1,max=14,startswith=+"`
+	FullName    string  `json:"fullName"`
+	PhoneNumber *string `json:"phoneNumber"`
 }
 
 type CreateUserResponse struct {
@@ -31,7 +32,7 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userId, err := h.usersService.CreateUser(ctx, domainFromDTO(request))
+	userId, err := h.usersService.CreateUser(ctx, userDomainFromCreateUserDTO(request))
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create user")
 		return
@@ -43,9 +44,11 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JsonResponse(&response, http.StatusCreated)
 }
 
-func domainFromDTO(dto CreateUserRequest) domain.User {
-	return domain.NewUserUnset(dto.FullName, dto.PhoneNumber)
+func userDomainFromCreateUserDTO(dto CreateUserRequest) domain_user.User {
+	return domain_user.NewUser(
+		domain.UnsetID,
+		domain.UnsetRowVersion,
+		dto.FullName,
+		dto.PhoneNumber,
+	)
 }
-
-//func dtoFromDomain(user domain.User) CreateUserResponse {
-//}

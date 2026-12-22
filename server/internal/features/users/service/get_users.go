@@ -4,14 +4,14 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 )
 
 const MaxUsersLimit uint = 100
 const DefaultUsersOffset uint = 0
 
-func (s *UsersService) GetUsers(ctx context.Context, limitArg *uint, offsetArg *uint) ([]domain.User, int, error) {
+func (s *UsersService) GetUsers(ctx context.Context, limitArg *uint, offsetArg *uint) ([]domain_user.User, int, error) {
 	limit := MaxUsersLimit
 	offset := DefaultUsersOffset
 

@@ -3,7 +3,7 @@ package users_transport_http
 import (
 	"net/http"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
 	core_http_request "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/request"
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
@@ -47,7 +47,7 @@ func (h *UsersHTTPHandler) GetUsers(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JsonResponse(response, http.StatusOK)
 }
 
-func getUsersItemDTOFromDomain(user domain.User) GetUserResponseItem {
+func getUsersItemDTOFromDomain(user domain_user.User) GetUserResponseItem {
 	return GetUserResponseItem{
 		ID:          user.ID,
 		RowVersion:  user.RowVersion,
@@ -56,7 +56,7 @@ func getUsersItemDTOFromDomain(user domain.User) GetUserResponseItem {
 	}
 }
 
-func getUsersDTOFromDomain(users []domain.User) []GetUserResponseItem {
+func getUsersDTOFromDomain(users []domain_user.User) []GetUserResponseItem {
 	result := make([]GetUserResponseItem, 0, len(users))
 
 	for _, user := range users {

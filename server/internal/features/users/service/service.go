@@ -3,7 +3,7 @@ package users_service
 import (
 	"context"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 )
 
 type UsersService struct {
@@ -11,10 +11,11 @@ type UsersService struct {
 }
 
 type UsersRepository interface {
-	CreateUser(ctx context.Context, user domain.User) (int64, error)
-	GetUsers(ctx context.Context, limit uint, offset uint) ([]domain.User, int, error)
-	GetUser(ctx context.Context, userID int64) (domain.User, error)
+	CreateUser(ctx context.Context, user domain_user.User) (int64, error)
+	GetUsers(ctx context.Context, limit uint, offset uint) ([]domain_user.User, int, error)
+	GetUser(ctx context.Context, userID int64) (domain_user.User, error)
 	DeleteUser(ctx context.Context, userID int64) error
+	PatchUser(ctx context.Context, userID int64, user domain_user.UserPatch) error
 }
 
 func New(usersRepository UsersRepository) *UsersService {

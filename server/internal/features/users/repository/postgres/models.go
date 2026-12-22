@@ -1,6 +1,8 @@
 package users_postgres_repository
 
-import "github.com/dmitriymitin/todo-list-go/internal/core/domain"
+import (
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
+)
 
 type userModel struct {
 	ID          int64   `db:"id"`
@@ -9,11 +11,6 @@ type userModel struct {
 	PhoneNumber *string `db:"phone_number"`
 }
 
-func (u userModel) toDomain() domain.User {
-	return domain.User{
-		ID:          u.ID,
-		RowVersion:  u.RowVersion,
-		FullName:    u.FullName,
-		PhoneNumber: u.PhoneNumber,
-	}
+func (u userModel) toDomain() domain_user.User {
+	return domain_user.NewUser(u.ID, u.RowVersion, u.FullName, u.PhoneNumber)
 }

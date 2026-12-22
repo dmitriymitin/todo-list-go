@@ -3,7 +3,7 @@ package users_transport_http
 import (
 	"context"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_http_server "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/server"
 )
 
@@ -12,10 +12,11 @@ type UsersHTTPHandler struct {
 }
 
 type UsersService interface {
-	CreateUser(ctx context.Context, user domain.User) (int64, error)
-	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain.User, int, error)
-	GetUser(ctx context.Context, userID int64) (domain.User, error)
+	CreateUser(ctx context.Context, user domain_user.User) (int64, error)
+	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain_user.User, int, error)
+	GetUser(ctx context.Context, userID int64) (domain_user.User, error)
 	DeleteUser(ctx context.Context, userID int64) error
+	PatchUser(ctx context.Context, userID int64, user domain_user.UserPatch) error
 }
 
 func NewHandler(usersService UsersService) *UsersHTTPHandler {
@@ -41,6 +42,10 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 		{
 			Pattern: "DELETE /users/{id}",
 			Handler: h.DeleteUser,
+		},
+		{
+			Pattern: "PATCH /users/{id}",
+			Handler: h.PatchUser,
 		},
 	}
 }

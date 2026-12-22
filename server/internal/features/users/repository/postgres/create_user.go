@@ -5,9 +5,10 @@ import (
 	"fmt"
 
 	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 )
 
-func (r *UsersRepository) CreateUser(ctx context.Context, user domain.User) (int64, error) {
+func (r *UsersRepository) CreateUser(ctx context.Context, user domain_user.User) (int64, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOptTimeout())
 	defer cancel()
 

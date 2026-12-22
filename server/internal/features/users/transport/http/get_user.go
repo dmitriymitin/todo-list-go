@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
@@ -42,7 +42,7 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JsonResponse(dto, http.StatusOK)
 }
 
-func getUserDTOFromDomain(user domain.User) *GetUserResponse {
+func getUserDTOFromDomain(user domain_user.User) *GetUserResponse {
 	return &GetUserResponse{
 		ID:          user.ID,
 		RowVersion:  user.RowVersion,

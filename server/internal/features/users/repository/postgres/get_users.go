@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	"github.com/jackc/pgx/v5"
 )
 
-func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint) ([]domain.User, int, error) {
+func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint) ([]domain_user.User, int, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOptTimeout())
 	defer cancel()
 
@@ -40,7 +40,7 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 		return nil, 0, fmt.Errorf("collect users: %w", err)
 	}
 
-	users := make([]domain.User, 0, len(models))
+	users := make([]domain_user.User, 0, len(models))
 
 	for _, model := range models {
 		users = append(users, model.toDomain())

@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 )
 
-func (s *UsersService) GetUser(ctx context.Context, userID int64) (domain.User, error) {
+func (s *UsersService) GetUser(ctx context.Context, userID int64) (domain_user.User, error) {
 	user, err := s.usersRepository.GetUser(ctx, userID)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("get user repository: %w", err)
+		return domain_user.User{}, fmt.Errorf("get user repository: %w", err)
 	}
 
 	return user, err

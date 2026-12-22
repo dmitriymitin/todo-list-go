@@ -3,6 +3,8 @@ package users_postgres_repository
 import (
 	"context"
 	"fmt"
+
+	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 )
 
 func (r *UsersRepository) DeleteUser(ctx context.Context, userID int64) error {
@@ -14,9 +16,13 @@ func (r *UsersRepository) DeleteUser(ctx context.Context, userID int64) error {
 	WHERE id = $1
 	`
 
-	_, err := r.pool.Exec(ctx, query, userID)
+	cmdTag, err := r.pool.Exec(ctx, query, userID)
 	if err != nil {
-		return fmt.Errorf("delete user: %w", err)
+		return fmt.Errorf("exec query: %w", err)
+	}
+
+	if cmdTag.RowsAffected() == 0 {
+		return fmt.Errorf("user with id='%d': %w", userID, core_errors.ErrNotFound)
 	}
 
 	return nil

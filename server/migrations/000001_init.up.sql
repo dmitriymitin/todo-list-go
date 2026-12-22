@@ -11,7 +11,7 @@ CREATE TABLE todoapp.users (
 
     row_version  todoapp.domain_row_version NOT NULL                     DEFAULT 1,
     full_name    VARCHAR(100)               NOT NULL                     CHECK (CHAR_LENGTH(btrim(full_name)) >= 2),
-    phone_number TEXT                       CHECK (phone_number ~ 'w'),
+    phone_number TEXT                       CHECK (phone_number ~ '^\+[1-9][0-9]{1,14}$'),
 
     created_at   TIMESTAMPTZ                NOT NULL                     DEFAULT CURRENT_TIMESTAMP,
     updated_at   TIMESTAMPTZ                NOT NULL                     DEFAULT CURRENT_TIMESTAMP

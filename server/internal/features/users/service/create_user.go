@@ -5,11 +5,12 @@ import (
 	"fmt"
 
 	"github.com/dmitriymitin/todo-list-go/internal/core/domain"
+	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 )
 
-func (s *UsersService) CreateUser(ctx context.Context, user domain.User) (int64, error) {
+func (s *UsersService) CreateUser(ctx context.Context, user domain_user.User) (int64, error) {
 	if err := user.Validate(); err != nil {
-		return domain.UnsetID, fmt.Errorf("validate user validate: %w", err)
+		return domain.UnsetID, fmt.Errorf("create user validate: %w", err)
 	}
 
 	userId, err := s.usersRepository.CreateUser(ctx, user)
