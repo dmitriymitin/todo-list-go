@@ -40,7 +40,7 @@ func (r *UsersRepository) PatchUser(ctx context.Context, userID int64, expectedR
 	}
 
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("user with id='%d': %w", userID, core_errors.ErrNotFound)
+		return fmt.Errorf("user with id='%d' concurrently accessed: %w", userID, core_errors.ErrConflict)
 	}
 
 	return nil
