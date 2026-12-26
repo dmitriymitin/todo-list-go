@@ -22,7 +22,7 @@
 
 ### Локальный запуск Go-сервера
 
-Если в корне проекта ещё нет `.env`, создайте его командой `cp .env.example .env`. Добавьте `HTTP_ADDR` и `HTTP_SHUTDOWN_TIMEOUT`, если файл был создан по старому шаблону.
+Если в корне server ещё нет `.env`, создайте его командой `cp .env.example .env`. Добавьте `HTTP_ADDR` и `HTTP_SHUTDOWN_TIMEOUT`, если файл был создан по старому шаблону.
 
 ```bash
 make -C server server-go-run

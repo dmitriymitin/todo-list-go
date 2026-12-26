@@ -47,7 +47,7 @@ func DecodeAndValidateRequest(r *http.Request, dest any) error {
 }
 
 func DecodeAndValidateQueryParams(r *http.Request, dest any) error {
-	if err := decoder.Decode(&dest, r.URL.Query()); err != nil {
+	if err := decoder.Decode(dest, r.URL.Query()); err != nil {
 		return fmt.Errorf("decode query parameters json: %v %w", err, core_errors.ErrInvalidArgument)
 	}
 

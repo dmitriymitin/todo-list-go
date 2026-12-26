@@ -63,5 +63,6 @@ func main() {
 
 	if err := httpServer.Run(ctx); err != nil {
 		log.Error("HTTP Server run error", zap.Error(err))
+		os.Exit(1)
 	}
 }

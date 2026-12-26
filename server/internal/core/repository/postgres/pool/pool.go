@@ -3,6 +3,7 @@ package core_postgres_pool
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -14,6 +15,7 @@ type Pool interface {
 	GetOptTimeout() time.Duration
 
 	Begin(ctx context.Context) (pgx.Tx, error)
+	BeginTx(ctx context.Context, txOptions pgx.TxOptions) (pgx.Tx, error)
 	Close()
 
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
@@ -28,9 +30,8 @@ type ConnectionPool struct {
 
 func NewConnectionPool(ctx context.Context, config Config) (*ConnectionPool, error) {
 	connectionString := fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
-		config.User,
-		config.Password,
+		"postgres://%s@%s:%s/%s?sslmode=disable",
+		url.UserPassword(config.User, config.Password),
 		config.Host,
 		config.Port,
 		config.Database,

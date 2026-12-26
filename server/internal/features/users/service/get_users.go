@@ -3,6 +3,7 @@ package users_service
 import (
 	"context"
 	"fmt"
+	"math"
 
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
@@ -24,11 +25,13 @@ func (s *UsersService) GetUsers(ctx context.Context, limitArg *uint, offsetArg *
 	}
 
 	if limit == 0 || limit > MaxUsersLimit {
-		return nil, 0, fmt.Errorf(
-			"invalid limit %d: %w",
-			limit,
-			core_errors.ErrInvalidArgument,
-		)
+		err := fmt.Errorf("invalid limit %d: %w", limit, core_errors.ErrInvalidArgument)
+		return nil, 0, err
+	}
+
+	if uint64(offset) > math.MaxInt64 {
+		err := fmt.Errorf("invalid offset %d: %w", offset, core_errors.ErrInvalidArgument)
+		return nil, 0, err
 	}
 
 	users, totalCount, err := s.usersRepository.GetUsers(ctx, limit, offset)

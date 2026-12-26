@@ -39,6 +39,7 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	var queryParams PatchUserQueryParams
 	if err := core_http_request.DecodeAndValidateQueryParams(r, &queryParams); err != nil {
 		responseHandler.ErrorResponse(err, "failed to decode and validate patch user query params")
+		return
 	}
 
 	var request PatchUserRequest

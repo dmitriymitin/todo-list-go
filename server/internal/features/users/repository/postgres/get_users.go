@@ -12,13 +12,25 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOptTimeout())
 	defer cancel()
 
+	tx, err := r.pool.BeginTx(ctx, pgx.TxOptions{
+		IsoLevel:   pgx.RepeatableRead,
+		AccessMode: pgx.ReadOnly,
+	})
+	if err != nil {
+		return nil, 0, fmt.Errorf("begin get users transaction: %w", err)
+	}
+
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
 	countQuery := `
 	SELECT count(*) as total_count
 	FROM todoapp.users
 	`
 
 	var totalCount int
-	if err := r.pool.QueryRow(ctx, countQuery).Scan(&totalCount); err != nil {
+	if err := tx.QueryRow(ctx, countQuery).Scan(&totalCount); err != nil {
 		return nil, 0, fmt.Errorf("get users count: %w", err)
 	}
 
@@ -30,7 +42,7 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
     OFFSET $2
     `
 
-	rows, err := r.pool.Query(ctx, query, limit, offset)
+	rows, err := tx.Query(ctx, query, limit, offset)
 	if err != nil {
 		return nil, 0, fmt.Errorf("get users query: %w", err)
 	}
@@ -38,6 +50,10 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 	models, err := pgx.CollectRows(rows, pgx.RowToStructByName[userModel])
 	if err != nil {
 		return nil, 0, fmt.Errorf("collect users: %w", err)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, 0, fmt.Errorf("get users transactions commit: %w", err)
 	}
 
 	users := make([]domain_user.User, 0, len(models))

@@ -3,20 +3,24 @@ package domain_user
 import (
 	"fmt"
 	"regexp"
+	"strings"
 
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 )
 
 func fullNameValidate(fullName string) error {
+	if fullName != strings.TrimSpace(fullName) {
+		return fmt.Errorf("fullName must not contain leading or trailing whitespace: %w", core_errors.ErrInvalidArgument)
+	}
 	fullNameLength := len([]rune(fullName))
-	if fullNameLength < 3 || fullNameLength > 100 {
+	if fullNameLength < 2 || fullNameLength > 100 {
 		return fmt.Errorf("invalid `FullName` len: %d %w", fullNameLength, core_errors.ErrInvalidArgument)
 	}
 
 	return nil
 }
 
-var phoneNumberPattern = regexp.MustCompile(`^\+[1-9][0-9]{1,12}$`)
+var phoneNumberPattern = regexp.MustCompile(`^\+[1-9][0-9]{1,14}$`)
 
 func phoneNumberValidate(phoneNumber string) error {
 	if !phoneNumberPattern.MatchString(phoneNumber) {
@@ -56,6 +60,10 @@ func (u *UserCreateInput) Validate() error {
 
 func (u *UserPatch) Validate() error {
 	if u.FullName.Present {
+		if u.FullName.Value == nil {
+			return fmt.Errorf("`FullName` required %w", core_errors.ErrInvalidArgument)
+		}
+
 		if err := fullNameValidate(*u.FullName.Value); err != nil {
 			return err
 		}
