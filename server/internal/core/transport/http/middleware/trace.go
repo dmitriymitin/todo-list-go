@@ -25,7 +25,7 @@ func Trace() Middleware {
 
 			log.Debug(
 				"<<< done HTTP request",
-				zap.Int("statusCode", rw.GetStatusCodeOrPanic()),
+				zap.Int("statusCode", rw.GetStatusCode()),
 				zap.Duration("latency", time.Now().Sub(before)),
 			)
 		})

@@ -7,6 +7,7 @@ import (
 
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
+	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -27,7 +28,7 @@ func (r *UsersRepository) GetUser(ctx context.Context, userID int64) (domain_use
 
 	model, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[userModel])
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, core_postgres_pool.ErrNoRows) {
 			return domain_user.User{}, fmt.Errorf("user with id %d not found: %w", userID, core_errors.ErrNotFound)
 		}
 

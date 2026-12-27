@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
+	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -12,9 +13,9 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOptTimeout())
 	defer cancel()
 
-	tx, err := r.pool.BeginTx(ctx, pgx.TxOptions{
-		IsoLevel:   pgx.RepeatableRead,
-		AccessMode: pgx.ReadOnly,
+	tx, err := r.pool.BeginTx(ctx, core_postgres_pool.TxOptions{
+		IsoLevel:   core_postgres_pool.RepeatableRead,
+		AccessMode: core_postgres_pool.ReadOnly,
 	})
 	if err != nil {
 		return nil, 0, fmt.Errorf("begin get users transaction: %w", err)
@@ -26,7 +27,7 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 
 	countQuery := `
 	SELECT count(*) as total_count
-	FROM todoapp.users
+	FROM todoapp.users;
 	`
 
 	var totalCount int
@@ -39,7 +40,7 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
     FROM todoapp.users
     ORDER BY id
     LIMIT $1
-    OFFSET $2
+    OFFSET $2;
     `
 
 	rows, err := tx.Query(ctx, query, limit, offset)

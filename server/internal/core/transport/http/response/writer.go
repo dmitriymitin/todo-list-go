@@ -1,7 +1,6 @@
 package core_http_response
 
 import (
-	"fmt"
 	"net/http"
 )
 
@@ -26,9 +25,9 @@ func (rw *ResponseWriter) WriteHeader(statusCode int) {
 	rw.statusCode = statusCode
 }
 
-func (rw *ResponseWriter) GetStatusCodeOrPanic() int {
+func (rw *ResponseWriter) GetStatusCode() int {
 	if rw.statusCode == StatusCodeUninitialized {
-		panic(fmt.Sprintf("no status code set: %v", rw.statusCode))
+		return StatusCodeUninitialized
 	}
 
 	return rw.statusCode

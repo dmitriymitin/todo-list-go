@@ -24,7 +24,7 @@ func (r *UsersRepository) PatchUser(ctx context.Context, userID int64, expectedR
 			ELSE phone_number
 		END,
 	    row_version = row_version+1
-	WHERE id = @id AND row_version = @row_version
+	WHERE id = @id AND row_version = @row_version;
 	`
 
 	cmdTag, err := r.pool.Exec(ctx, query, pgx.StrictNamedArgs{

@@ -1,4 +1,4 @@
-package core_postgres_pool
+package core_postgres_pgx_pool
 
 import (
 	"fmt"

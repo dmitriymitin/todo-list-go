@@ -8,7 +8,7 @@ import (
 	"syscall"
 
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
-	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
+	core_postgres_pgx_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/middleware"
 	core_http_server "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/server"
 	users_postgres_repository "github.com/dmitriymitin/todo-list-go/internal/features/users/repository/postgres"
@@ -32,8 +32,8 @@ func main() {
 	defer log.Close()
 
 	log.Debug("initializing postgres connection pool")
-	poolConfig := core_postgres_pool.MustNewConfig()
-	pool, err := core_postgres_pool.NewConnectionPool(ctx, poolConfig)
+	poolPgxConfig := core_postgres_pgx_pool.MustNewConfig()
+	pool, err := core_postgres_pgx_pool.NewPool(ctx, poolPgxConfig)
 	if err != nil {
 		log.Fatal("failed to init application connection pool: ", zap.Error(err))
 	}
@@ -53,8 +53,8 @@ func main() {
 		[]core_http_middleware.Middleware{
 			core_http_middleware.RequestID(),
 			core_http_middleware.Logger(log),
-			core_http_middleware.Panic(),
 			core_http_middleware.Trace(),
+			core_http_middleware.Panic(),
 		},
 	)
 	apiRouter := core_http_server.NewRouter(core_http_server.ApiVersion1)

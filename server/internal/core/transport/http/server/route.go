@@ -1,15 +1,14 @@
 package core_http_server
 
-import "net/http"
+import (
+	"net/http"
+
+	core_http_middleware "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/middleware"
+)
 
 type Route struct {
 	Pattern string
 	Handler http.HandlerFunc
-}
 
-func NewRoute(pattern string, handler http.HandlerFunc) *Route {
-	return &Route{
-		Pattern: pattern,
-		Handler: handler,
-	}
+	Middlewares []core_http_middleware.Middleware
 }

@@ -2,6 +2,8 @@ package core_http_server
 
 import (
 	"net/http"
+
+	core_http_middleware "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/middleware"
 )
 
 type ApiVersion string
@@ -27,5 +29,9 @@ func NewRouter(apiVersion ApiVersion) *Router {
 func (r *Router) RegisterRoutes(routes ...Route) {
 	for _, route := range routes {
 		r.Handle(route.Pattern, route.Handler)
+
+		if route.Middlewares != nil {
+			core_http_middleware.ChainMiddlewares(r.ServeMux, route.Middlewares...)
+		}
 	}
 }
