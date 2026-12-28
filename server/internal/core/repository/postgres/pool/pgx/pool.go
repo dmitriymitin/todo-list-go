@@ -112,7 +112,11 @@ func (p *Pool) BeginTx(
 	return pgxTx{tx}, nil
 }
 
-func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgres_pool.Rows, error) {
+func (p *Pool) Query(
+	ctx context.Context,
+	sql string,
+	args ...any,
+) (core_postgres_pool.Rows, error) {
 	rows, err := p.pool.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, normalizeError(err)
@@ -121,7 +125,11 @@ func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgre
 	return pgxRows{rows}, nil
 }
 
-func (p *Pool) QueryRow(ctx context.Context, sql string, args ...any) core_postgres_pool.Row {
+func (p *Pool) QueryRow(
+	ctx context.Context,
+	sql string,
+	args ...any,
+) core_postgres_pool.Row {
 	row := p.pool.QueryRow(ctx, sql, args...)
 
 	return pgxRow{row}

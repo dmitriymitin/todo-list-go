@@ -12,3 +12,7 @@ type Route struct {
 
 	Middlewares []core_http_middleware.Middleware
 }
+
+func (r Route) WithMiddlewares() http.Handler {
+	return core_http_middleware.ChainMiddlewares(r.Handler, r.Middlewares...)
+}
