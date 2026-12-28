@@ -12,7 +12,7 @@ import (
 )
 
 type Pool struct {
-	*pgxpool.Pool
+	pool       *pgxpool.Pool
 	optTimeout time.Duration
 }
 
@@ -40,7 +40,7 @@ func NewPool(ctx context.Context, config Config) (*Pool, error) {
 	}
 
 	return &Pool{
-		Pool:       pool,
+		pool:       pool,
 		optTimeout: config.Timeout,
 	}, nil
 }
@@ -50,7 +50,7 @@ func (p *Pool) GetOptTimeout() time.Duration {
 }
 
 func (p *Pool) Begin(ctx context.Context) (core_postgres_pool.Tx, error) {
-	panic("implement me")
+	return p.BeginTx(ctx, core_postgres_pool.TxOptions{})
 }
 
 func convertIsoLevel(level core_postgres_pool.TxIsoLevel) (pgx.TxIsoLevel, error) {
@@ -97,7 +97,7 @@ func (p *Pool) BeginTx(
 		return nil, err
 	}
 
-	tx, err := p.Pool.BeginTx(ctx, pgx.TxOptions{
+	tx, err := p.pool.BeginTx(ctx, pgx.TxOptions{
 		IsoLevel:   isoLevel,
 		AccessMode: accessMode,
 	})
@@ -109,7 +109,7 @@ func (p *Pool) BeginTx(
 }
 
 func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgres_pool.Rows, error) {
-	rows, err := p.Pool.Query(ctx, sql, args...)
+	rows, err := p.pool.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -118,15 +118,19 @@ func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgre
 }
 
 func (p *Pool) QueryRow(ctx context.Context, sql string, args ...any) core_postgres_pool.Row {
-	row := p.Pool.QueryRow(ctx, sql, args...)
+	row := p.pool.QueryRow(ctx, sql, args...)
 
 	return pgxRow{row}
 }
 
-func (p *Pool) Exec(ctx context.Context, sql string, args ...any) (core_postgres_pool.CommandTag, error) {
-	cmdTag, err := p.Pool.Exec(ctx, sql, args...)
+func (p *Pool) Exec(
+	ctx context.Context,
+	sql string,
+	args ...any,
+) (core_postgres_pool.CommandTag, error) {
+	cmdTag, err := p.pool.Exec(ctx, sql, args...)
 	if err != nil {
-		return nil, err
+		return nil, normalizeError(err)
 	}
 
 	return pgxCommandTag{cmdTag}, nil

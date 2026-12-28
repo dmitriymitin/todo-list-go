@@ -28,10 +28,11 @@ func NewRouter(apiVersion ApiVersion) *Router {
 
 func (r *Router) RegisterRoutes(routes ...Route) {
 	for _, route := range routes {
-		r.Handle(route.Pattern, route.Handler)
+		handler := core_http_middleware.ChainMiddlewares(
+			route.Handler,
+			route.Middlewares...,
+		)
 
-		if route.Middlewares != nil {
-			core_http_middleware.ChainMiddlewares(r.ServeMux, route.Middlewares...)
-		}
+		r.Handle(route.Pattern, handler)
 	}
 }

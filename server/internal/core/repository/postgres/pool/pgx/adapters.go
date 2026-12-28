@@ -25,16 +25,14 @@ func (r pgxRows) Columns() []string {
 	return columns
 }
 
-func (r pgxRows) Scan(dest ...any) error {
-	if err := r.Rows.Scan(dest...); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return core_postgres_pool.ErrNoRows
-		}
+func (r pgxRow) Scan(dest ...any) error {
+	err := r.Row.Scan(dest...)
 
-		return err
+	if errors.Is(err, pgx.ErrNoRows) {
+		return core_postgres_pool.ErrNoRows
 	}
 
-	return nil
+	return err
 }
 
 type pgxRow struct {

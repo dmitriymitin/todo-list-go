@@ -39,8 +39,8 @@ func main() {
 	}
 	defer pool.Close()
 
-	// users
 	log.Debug("initializing feature", zap.String("feature", "users"))
+	// users
 	usersRepositoryPostgres := users_postgres_repository.New(pool)
 	usersService := users_service.New(usersRepositoryPostgres)
 	usersTransportHTTP := users_transport_http.NewHandler(usersService)
