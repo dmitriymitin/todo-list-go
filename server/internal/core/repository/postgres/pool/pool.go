@@ -17,14 +17,21 @@ type Pool interface {
 	GetOptTimeout() time.Duration
 }
 
-type Rows interface {
-	Close()
-	Err() error
-	Next() bool
+type Row interface {
 	Scan(dest ...any) error
 }
 
-type Row interface {
+type CollectableRow interface {
+	Row
+	Columns() []string
+}
+
+type Rows interface {
+	CollectableRow
+
+	Close()
+	Err() error
+	Next() bool
 	Scan(dest ...any) error
 }
 
@@ -35,7 +42,6 @@ type CommandTag interface {
 type Tx interface {
 	Query(ctx context.Context, sql string, args ...any) (Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) Row
-	Scan(dest ...any) error
 
 	Begin(ctx context.Context) (Tx, error)
 	Commit(ctx context.Context) error

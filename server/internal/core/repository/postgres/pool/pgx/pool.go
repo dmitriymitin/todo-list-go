@@ -53,8 +53,59 @@ func (p *Pool) Begin(ctx context.Context) (core_postgres_pool.Tx, error) {
 	panic("implement me")
 }
 
-func (p *Pool) BeginTx(ctx context.Context, txOptions pgx.TxOptions) (core_postgres_pool.Tx, error) {
-	panic("implement me")
+func convertIsoLevel(level core_postgres_pool.TxIsoLevel) (pgx.TxIsoLevel, error) {
+	switch level {
+	case "":
+		return "", nil
+	case core_postgres_pool.Serializable:
+		return pgx.Serializable, nil
+	case core_postgres_pool.RepeatableRead:
+		return pgx.RepeatableRead, nil
+	case core_postgres_pool.ReadCommitted:
+		return pgx.ReadCommitted, nil
+	case core_postgres_pool.ReadUncommitted:
+		return pgx.ReadUncommitted, nil
+	default:
+		return "", fmt.Errorf("unsupported isolation level: %q", level)
+	}
+}
+
+func convertAccessMode(mode core_postgres_pool.TxAccessMode) (pgx.TxAccessMode, error) {
+	switch mode {
+	case "":
+		return "", nil
+	case core_postgres_pool.ReadWrite:
+		return pgx.ReadWrite, nil
+	case core_postgres_pool.ReadOnly:
+		return pgx.ReadOnly, nil
+	default:
+		return "", fmt.Errorf("unsupported access mode: %q", mode)
+	}
+}
+
+func (p *Pool) BeginTx(
+	ctx context.Context,
+	txOptions core_postgres_pool.TxOptions,
+) (core_postgres_pool.Tx, error) {
+	isoLevel, err := convertIsoLevel(txOptions.IsoLevel)
+	if err != nil {
+		return nil, err
+	}
+
+	accessMode, err := convertAccessMode(txOptions.AccessMode)
+	if err != nil {
+		return nil, err
+	}
+
+	tx, err := p.Pool.BeginTx(ctx, pgx.TxOptions{
+		IsoLevel:   isoLevel,
+		AccessMode: accessMode,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return pgxTx{tx}, nil
 }
 
 func (p *Pool) Query(ctx context.Context, sql string, args ...any) (core_postgres_pool.Rows, error) {

@@ -6,7 +6,6 @@ import (
 
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
-	"github.com/jackc/pgx/v5"
 )
 
 func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint) ([]domain_user.User, int, error) {
@@ -48,7 +47,10 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 		return nil, 0, fmt.Errorf("get users query: %w", err)
 	}
 
-	models, err := pgx.CollectRows(rows, pgx.RowToStructByName[userModel])
+	models, err := core_postgres_pool.CollectRows(
+		rows,
+		core_postgres_pool.RowToStructByName[userModel],
+	)
 	if err != nil {
 		return nil, 0, fmt.Errorf("collect users: %w", err)
 	}

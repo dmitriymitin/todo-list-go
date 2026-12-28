@@ -8,7 +8,6 @@ import (
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
-	"github.com/jackc/pgx/v5"
 )
 
 func (r *UsersRepository) GetUser(ctx context.Context, userID int64) (domain_user.User, error) {
@@ -26,10 +25,13 @@ func (r *UsersRepository) GetUser(ctx context.Context, userID int64) (domain_use
 		return domain_user.User{}, fmt.Errorf("get users query: %w", err)
 	}
 
-	model, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[userModel])
+	model, err := core_postgres_pool.CollectExactlyOneRow(
+		rows,
+		core_postgres_pool.RowToStructByName[userModel],
+	)
 	if err != nil {
 		if errors.Is(err, core_postgres_pool.ErrNoRows) {
-			return domain_user.User{}, fmt.Errorf("user with id %d not found: %w", userID, core_errors.ErrNotFound)
+			return domain_user.User{}, fmt.Errorf("user with id %d: %w", userID, core_errors.ErrNotFound)
 		}
 
 		return domain_user.User{}, fmt.Errorf("collect user: %w", err)
