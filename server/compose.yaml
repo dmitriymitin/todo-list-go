@@ -1,3 +1,5 @@
+name: todo-list-go
+
 services:
   todoapp-postgres:
     image: postgres:18.1-bookworm

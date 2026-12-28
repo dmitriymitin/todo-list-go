@@ -1,7 +1,7 @@
 services:
   todoapp-postgres-migrate:
     volumes:
-      - ./server/migrations:/migrations:ro
+      - ./migrations:/migrations:ro
 
   todoapp-postgres-port-forwarder:
     image: alpine/socat:1.8.1.3

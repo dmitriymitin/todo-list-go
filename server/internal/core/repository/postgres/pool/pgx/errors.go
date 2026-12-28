@@ -1,0 +1,34 @@
+package core_postgres_pgx_pool
+
+import (
+	"errors"
+	"fmt"
+
+	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
+	"github.com/jackc/pgerrcode"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+)
+
+func normalizeError(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return core_postgres_pool.ErrNoRows
+	}
+
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
+		switch pgErr.Code {
+		case pgerrcode.ForeignKeyViolation:
+			return fmt.Errorf(
+				"%w: %w",
+				core_postgres_pool.ErrForeignKeyViolation,
+				err,
+			)
+		}
+	}
+
+	return err
+}
