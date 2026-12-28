@@ -43,7 +43,6 @@ type Tx interface {
 	Query(ctx context.Context, sql string, args ...any) (Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) Row
 	Exec(ctx context.Context, sql string, args ...any) (CommandTag, error)
-	Close(ctx context.Context) error
 
 	Begin(ctx context.Context) (Tx, error)
 	Commit(ctx context.Context) error

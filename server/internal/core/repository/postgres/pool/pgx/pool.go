@@ -53,6 +53,10 @@ func (p *Pool) Begin(ctx context.Context) (core_postgres_pool.Tx, error) {
 	return p.BeginTx(ctx, core_postgres_pool.TxOptions{})
 }
 
+func (p *Pool) Close() {
+	p.pool.Close()
+}
+
 func convertIsoLevel(level core_postgres_pool.TxIsoLevel) (pgx.TxIsoLevel, error) {
 	switch level {
 	case "":

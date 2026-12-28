@@ -2,7 +2,6 @@ package core_postgres_pgx_pool
 
 import (
 	"context"
-	"errors"
 
 	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
 	"github.com/jackc/pgx/v5"
@@ -26,13 +25,7 @@ func (r pgxRows) Columns() []string {
 }
 
 func (r pgxRow) Scan(dest ...any) error {
-	err := r.Row.Scan(dest...)
-
-	if errors.Is(err, pgx.ErrNoRows) {
-		return core_postgres_pool.ErrNoRows
-	}
-
-	return err
+	return normalizeError(r.Row.Scan(dest...))
 }
 
 type pgxRow struct {
