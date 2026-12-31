@@ -11,14 +11,14 @@ import (
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
-type GetUserResponse struct {
+type getUserResponse struct {
 	ID          int64   `json:"id"`
 	RowVersion  int64   `json:"rowVersion"`
 	FullName    string  `json:"fullName"`
 	PhoneNumber *string `json:"phoneNumber"`
 }
 
-func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
+func (h *UsersHTTPHandler) getUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHandler(log, rw)
@@ -42,8 +42,8 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JsonResponse(dto, http.StatusOK)
 }
 
-func getUserDTOFromDomain(user domain_user.User) *GetUserResponse {
-	return &GetUserResponse{
+func getUserDTOFromDomain(user domain_user.User) *getUserResponse {
+	return &getUserResponse{
 		ID:          user.ID,
 		RowVersion:  user.RowVersion,
 		FullName:    user.FullName,

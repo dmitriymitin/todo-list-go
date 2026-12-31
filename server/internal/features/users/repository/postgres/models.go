@@ -2,7 +2,6 @@ package users_postgres_repository
 
 import (
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
-	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
 )
 
 type userModel struct {
@@ -19,17 +18,4 @@ func (u userModel) toDomain() domain_user.User {
 		FullName:    u.FullName,
 		PhoneNumber: u.PhoneNumber,
 	}
-}
-
-func scanUserModel(rows core_postgres_pool.Rows) (userModel, error) {
-	var model userModel
-
-	err := rows.Scan(
-		&model.ID,
-		&model.RowVersion,
-		&model.FullName,
-		&model.PhoneNumber,
-	)
-
-	return model, err
 }
