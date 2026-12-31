@@ -20,7 +20,8 @@ CREATE TABLE todoapp.users (
 
 CREATE TABLE todoapp.tasks (
     id           BIGINT                     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    author_id    BIGINT                     NOT NULL                     REFERENCES todoapp.users (id) ON DELETE RESTRICT,
+    author_id    BIGINT                     NOT NULL                     CONSTRAINT fk_tasks_author_id
+    REFERENCES todoapp.users (id) ON DELETE RESTRICT,
 
     row_version  todoapp.domain_row_version NOT NULL                     DEFAULT 1,
     title        VARCHAR(100)               NOT NULL                     CHECK (btrim(title) <> ''),

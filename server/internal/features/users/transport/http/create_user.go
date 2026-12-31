@@ -25,13 +25,13 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke CreateUser handler")
 
-	var request CreateUserRequest
-	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
+	var req CreateUserRequest
+	if err := core_http_request.DecodeAndValidateRequest(r, &req); err != nil {
 		responseHandler.ErrorResponse(err, "failed to decode and validate create user request")
 		return
 	}
 
-	userId, err := h.usersService.CreateUser(ctx, domainFromCreateUserDTO(request))
+	userId, err := h.usersService.CreateUser(ctx, domainFromCreateUserDTO(req))
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create user")
 		return
@@ -43,8 +43,8 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.JsonResponse(&response, http.StatusCreated)
 }
 
-func domainFromCreateUserDTO(dto CreateUserRequest) domain_user.UserCreateInput {
-	return domain_user.UserCreateInput{
+func domainFromCreateUserDTO(dto CreateUserRequest) domain_user.UserCreate {
+	return domain_user.UserCreate{
 		FullName:    dto.FullName,
 		PhoneNumber: dto.PhoneNumber,
 	}

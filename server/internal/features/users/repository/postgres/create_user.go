@@ -7,7 +7,7 @@ import (
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 )
 
-func (r *UsersRepository) CreateUser(ctx context.Context, user domain_user.UserCreateInput) (int64, error) {
+func (r *UsersRepository) CreateUser(ctx context.Context, user domain_user.UserCreate) (int64, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOptTimeout())
 	defer cancel()
 
@@ -22,7 +22,7 @@ func (r *UsersRepository) CreateUser(ctx context.Context, user domain_user.UserC
 	var userId int64
 	err := row.Scan(&userId)
 	if err != nil {
-		return 0, fmt.Errorf("scan user error: %w", err)
+		return 0, fmt.Errorf("scan user create: %w", err)
 	}
 
 	return userId, nil
