@@ -16,7 +16,7 @@ const (
 type CreateTaskRequest struct {
 	Tittle      string  `json:"title"`
 	Description *string `json:"description"`
-	AuthorID    int64   `json:"author_id"`
+	AuthorID    int64   `json:"authorId"`
 }
 
 type CreateTaskResponse struct {

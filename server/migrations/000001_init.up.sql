@@ -10,7 +10,7 @@ CREATE TABLE todoapp.users (
     id           BIGINT                     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
     row_version  todoapp.domain_row_version NOT NULL                     DEFAULT 1,
-    full_name    VARCHAR(100)               NOT NULL                     CHECK (CHAR_LENGTH(btrim(full_name)) >= 2),
+    full_name    VARCHAR(100)               NOT NULL                     CHECK (CHAR_LENGTH(btrim(full_name)) >= 2 AND btrim(full_name) == full_name),
     phone_number TEXT                       CHECK (phone_number ~ '^\+[1-9][0-9]{1,14}$'),
 
     created_at   TIMESTAMPTZ                NOT NULL                     DEFAULT CURRENT_TIMESTAMP,
@@ -24,7 +24,7 @@ CREATE TABLE todoapp.tasks (
     REFERENCES todoapp.users (id) ON DELETE RESTRICT,
 
     row_version  todoapp.domain_row_version NOT NULL                     DEFAULT 1,
-    title        VARCHAR(100)               NOT NULL                     CHECK (btrim(title) <> ''),
+    title        VARCHAR(100)               NOT NULL                     CHECK (btrim(title) <> '' AND btrim(title) == title),
     description  VARCHAR(1000)              NOT NULL                     DEFAULT '',
 
     completed_at TIMESTAMPTZ,
