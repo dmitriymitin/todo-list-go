@@ -12,9 +12,10 @@ func fullNameValidate(fullName string) error {
 	if fullName != strings.TrimSpace(fullName) {
 		return fmt.Errorf("fullName must not contain leading or trailing whitespace: %w", core_errors.ErrInvalidArgument)
 	}
-	fullNameLength := len([]rune(fullName))
-	if fullNameLength < 2 || fullNameLength > 100 {
-		return fmt.Errorf("invalid `FullName` len: %d %w", fullNameLength, core_errors.ErrInvalidArgument)
+
+	fullNameLen := len([]rune(fullName))
+	if fullNameLen < 2 || fullNameLen > 100 {
+		return fmt.Errorf("invalid `FullName` len: %d %w", fullNameLen, core_errors.ErrInvalidArgument)
 	}
 
 	return nil
@@ -44,7 +45,7 @@ func (u *User) Validate() error {
 	return nil
 }
 
-func (u *UserCreateInput) Validate() error {
+func (u *UserCreate) Validate() error {
 	if err := fullNameValidate(u.FullName); err != nil {
 		return err
 	}
