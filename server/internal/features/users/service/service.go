@@ -12,7 +12,7 @@ type UsersService struct {
 
 type UsersRepository interface {
 	CreateUser(ctx context.Context, user domain_user.UserCreate) (int64, error)
-	GetUsers(ctx context.Context, limit uint, offset uint) ([]domain_user.User, int, error)
+	GetUsers(ctx context.Context, limit int64, offset int64) ([]domain_user.User, int, error)
 	GetUser(ctx context.Context, userID int64) (domain_user.User, error)
 	DeleteUser(ctx context.Context, userID int64) error
 	PatchUser(ctx context.Context, userID int64, expectedRowVersion int64, user domain_user.UserPatch) error

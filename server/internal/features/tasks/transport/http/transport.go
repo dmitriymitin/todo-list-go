@@ -13,6 +13,7 @@ type TasksHTTPHandler struct {
 
 type TasksService interface {
 	CreateTask(ctx context.Context, task domain_task.TaskCreate) (int64, error)
+	GetTasks(ctx context.Context, limit *int64, offset *int64, authorId *int64) ([]domain_task.Task, int, error)
 }
 
 func NewHandler(tasksService TasksService) *TasksHTTPHandler {
@@ -23,7 +24,11 @@ func (h *TasksHTTPHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
 		{
 			Pattern: "POST /tasks",
-			Handler: h.CreateTask,
+			Handler: h.createTask,
+		},
+		{
+			Pattern: "GET /tasks",
+			Handler: h.getTasks,
 		},
 	}
 }

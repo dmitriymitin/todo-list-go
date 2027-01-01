@@ -8,7 +8,7 @@ import (
 	core_postgres_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool"
 )
 
-func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint) ([]domain_user.User, int, error) {
+func (r *UsersRepository) GetUsers(ctx context.Context, limit int64, offset int64) ([]domain_user.User, int, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.GetOptTimeout())
 	defer cancel()
 
@@ -19,18 +19,17 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 	if err != nil {
 		return nil, 0, fmt.Errorf("begin get users transaction: %w", err)
 	}
-
 	defer func() {
 		_ = tx.Rollback(ctx)
 	}()
 
-	countQuery := `
+	queryCount := `
 	SELECT count(*) as total_count
 	FROM todoapp.users;
 	`
 
 	var totalCount int
-	if err := tx.QueryRow(ctx, countQuery).Scan(&totalCount); err != nil {
+	if err := tx.QueryRow(ctx, queryCount).Scan(&totalCount); err != nil {
 		return nil, 0, fmt.Errorf("get users count: %w", err)
 	}
 
@@ -38,8 +37,7 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
     SELECT id, row_version, full_name, phone_number
     FROM todoapp.users
     ORDER BY id
-    LIMIT $1
-    OFFSET $2;
+    LIMIT $1 OFFSET $2;
     `
 
 	rows, err := tx.Query(ctx, query, limit, offset)
@@ -59,11 +57,10 @@ func (r *UsersRepository) GetUsers(ctx context.Context, limit uint, offset uint)
 		return nil, 0, fmt.Errorf("get users transactions commit: %w", err)
 	}
 
-	users := make([]domain_user.User, 0, len(models))
-
+	domains := make([]domain_user.User, 0, len(models))
 	for _, model := range models {
-		users = append(users, model.toDomain())
+		domains = append(domains, model.toDomain())
 	}
 
-	return users, totalCount, nil
+	return domains, totalCount, nil
 }

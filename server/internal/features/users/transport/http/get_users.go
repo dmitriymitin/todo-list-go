@@ -10,8 +10,8 @@ import (
 )
 
 type getUsersQueryParams struct {
-	Limit  *uint `form:"limit"`
-	Offset *uint `form:"offset"`
+	Limit  *int64 `form:"limit"`
+	Offset *int64 `form:"offset"`
 }
 
 type getUserResponseItem struct {
@@ -34,34 +34,31 @@ func (h *UsersHTTPHandler) getUsers(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	users, totalCount, err := h.usersService.GetUsers(ctx, queryParams.Limit, queryParams.Offset)
+	domains, totalCount, err := h.usersService.GetUsers(ctx, queryParams.Limit, queryParams.Offset)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get users")
 		return
 	}
 
 	response := core_http_response.PaginatedResponse[getUserResponseItem]{
-		Items:      getUsersDTOFromDomain(users),
+		Items:      getUsersDTOFromDomains(domains),
 		TotalCount: totalCount,
 	}
+
 	responseHandler.JsonResponse(response, http.StatusOK)
 }
 
-func getUsersItemDTOFromDomain(user domain_user.User) getUserResponseItem {
-	return getUserResponseItem{
-		ID:          user.ID,
-		RowVersion:  user.RowVersion,
-		FullName:    user.FullName,
-		PhoneNumber: user.PhoneNumber,
-	}
-}
+func getUsersDTOFromDomains(userDomains []domain_user.User) []getUserResponseItem {
+	userDto := make([]getUserResponseItem, 0, len(userDomains))
 
-func getUsersDTOFromDomain(users []domain_user.User) []getUserResponseItem {
-	result := make([]getUserResponseItem, 0, len(users))
-
-	for _, user := range users {
-		result = append(result, getUsersItemDTOFromDomain(user))
+	for _, user := range userDomains {
+		userDto = append(userDto, getUserResponseItem{
+			ID:          user.ID,
+			RowVersion:  user.RowVersion,
+			FullName:    user.FullName,
+			PhoneNumber: user.PhoneNumber,
+		})
 	}
 
-	return result
+	return userDto
 }

@@ -12,6 +12,7 @@ type TasksService struct {
 
 type TasksRepository interface {
 	CreateTask(ctx context.Context, task domain_task.TaskCreate) (int64, error)
+	GetTasks(ctx context.Context, limit int64, offset int64, authorId *int64) ([]domain_task.Task, int, error)
 }
 
 func New(tasksRepository TasksRepository) *TasksService {
