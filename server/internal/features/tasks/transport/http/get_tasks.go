@@ -39,7 +39,7 @@ func (h *TasksHTTPHandler) getTasks(rw http.ResponseWriter, r *http.Request) {
 
 	var queryParams getTasksQueryParams
 	if err := core_http_request.DecodeAndValidateQueryParams(r, &queryParams); err != nil {
-		handler.ErrorResponse(err, "failed to decode and validate get users query params")
+		handler.ErrorResponse(err, "failed to decode and validate get tasks query params")
 		return
 	}
 
