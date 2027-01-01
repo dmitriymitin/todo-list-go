@@ -21,7 +21,7 @@ func (h *TasksHTTPHandler) getTask(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke GetTask handler")
 
-	id, err := strconv.Atoi(r.PathValue("id"))
+	taskId, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			fmt.Errorf("parse task id: %v %w", err, core_errors.ErrInvalidArgument),
@@ -30,7 +30,7 @@ func (h *TasksHTTPHandler) getTask(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	domain, err := h.tasksService.GetTask(ctx, int64(id))
+	domain, err := h.tasksService.GetTask(ctx, taskId)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get task")
 		return
