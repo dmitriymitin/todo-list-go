@@ -13,16 +13,16 @@ import (
 	core_http_types "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/types"
 )
 
-type PatchUserQueryParams struct {
+type patchUserQueryParams struct {
 	RowVersion int64 `form:"rowVersion" validate:"required"`
 }
 
-type PatchUserRequest struct {
+type patchUserRequest struct {
 	FullName    core_http_types.Optional[string] `json:"fullName"`
 	PhoneNumber core_http_types.Optional[string] `json:"phoneNumber"`
 }
 
-func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
+func (h *UsersHTTPHandler) patchUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHandler(log, rw)
@@ -36,13 +36,13 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var queryParams PatchUserQueryParams
+	var queryParams patchUserQueryParams
 	if err := core_http_request.DecodeAndValidateQueryParams(r, &queryParams); err != nil {
 		responseHandler.ErrorResponse(err, "failed to decode and validate patch user query params")
 		return
 	}
 
-	var request PatchUserRequest
+	var request patchUserRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
 		responseHandler.ErrorResponse(err, "failed to decode and validate patch user request")
 		return
@@ -57,7 +57,7 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	responseHandler.NoContentResponse()
 }
 
-func domainFromPatchUserDTO(dto PatchUserRequest) domain_user.UserPatch {
+func domainFromPatchUserDTO(dto patchUserRequest) domain_user.UserPatch {
 	return domain_user.UserPatch{
 		FullName:    dto.FullName.ToDomain(),
 		PhoneNumber: dto.PhoneNumber.ToDomain(),

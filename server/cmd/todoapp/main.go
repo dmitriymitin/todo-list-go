@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
 	core_postgres_pgx_pool "github.com/dmitriymitin/todo-list-go/internal/core/repository/postgres/pool/pgx"
@@ -20,7 +21,13 @@ import (
 	"go.uber.org/zap"
 )
 
+var (
+	timeZone = time.UTC
+)
+
 func main() {
+	time.Local = timeZone
+
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT, syscall.SIGTERM,
@@ -33,6 +40,8 @@ func main() {
 		os.Exit(1)
 	}
 	defer log.Close()
+
+	log.Debug("app time zone", zap.Any("zone", timeZone))
 
 	log.Debug("initializing postgres connection pool")
 	poolPgxConfig := core_postgres_pgx_pool.MustNewConfig()

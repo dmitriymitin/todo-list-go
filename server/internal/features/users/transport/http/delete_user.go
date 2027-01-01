@@ -10,7 +10,7 @@ import (
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
-func (h *UsersHTTPHandler) DeleteUser(rw http.ResponseWriter, r *http.Request) {
+func (h *UsersHTTPHandler) deleteUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHandler(log, rw)

@@ -13,7 +13,7 @@ type UsersHTTPHandler struct {
 
 type UsersService interface {
 	CreateUser(ctx context.Context, user domain_user.UserCreate) (int64, error)
-	GetUsers(ctx context.Context, limit *uint, offset *uint) ([]domain_user.User, int, error)
+	GetUsers(ctx context.Context, limit *int64, offset *int64) ([]domain_user.User, int, error)
 	GetUser(ctx context.Context, userID int64) (domain_user.User, error)
 	DeleteUser(ctx context.Context, userID int64) error
 	PatchUser(ctx context.Context, userID int64, expectedRowVersion int64, user domain_user.UserPatch) error
@@ -29,23 +29,23 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
 		{
 			Pattern: "POST /users",
-			Handler: h.CreateUser,
+			Handler: h.createUser,
 		},
 		{
 			Pattern: "GET /users",
-			Handler: h.GetUsers,
+			Handler: h.getUsers,
 		},
 		{
 			Pattern: "GET /users/{id}",
-			Handler: h.GetUser,
+			Handler: h.getUser,
 		},
 		{
 			Pattern: "DELETE /users/{id}",
-			Handler: h.DeleteUser,
+			Handler: h.deleteUser,
 		},
 		{
 			Pattern: "PATCH /users/{id}",
-			Handler: h.PatchUser,
+			Handler: h.patchUser,
 		},
 	}
 }
