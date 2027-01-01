@@ -1,5 +1,7 @@
 package domain_task
 
+import "time"
+
 type TaskCreate struct {
 	AuthorID    int64
 	Title       string
@@ -11,6 +13,8 @@ type Task struct {
 	Title       string
 	Description string
 	Author      TaskAuthor
+	CreatedAt   time.Time
+	CompletedAt *time.Time
 }
 
 type TaskAuthor struct {

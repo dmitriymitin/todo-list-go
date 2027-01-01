@@ -39,7 +39,7 @@ func (r *TasksRepository) GetTasks(ctx context.Context, limit int64, offset int6
 	}
 
 	query := `
-	SELECT t.id, t.title, t.description,
+	SELECT t.id, t.title, t.description, t.created_at, t.completed_at,
 	t.author_id, u.full_name as author_full_name
 	` + filteredTasks + `
 	ORDER BY t.id

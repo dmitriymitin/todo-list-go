@@ -2,6 +2,7 @@ package tasks_transport_http
 
 import (
 	"net/http"
+	"time"
 
 	domain_task "github.com/dmitriymitin/todo-list-go/internal/core/domain/task"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
@@ -25,6 +26,8 @@ type getTasksResponseItem struct {
 	Title       string                     `json:"title"`
 	Description string                     `json:"description"`
 	Author      getTasksResponseItemAuthor `json:"author"`
+	CreatedAt   time.Time                  `json:"createdAt"`
+	CompletedAt *time.Time                 `json:"completedAt"`
 }
 
 func (h *TasksHTTPHandler) getTasks(rw http.ResponseWriter, r *http.Request) {
@@ -42,7 +45,7 @@ func (h *TasksHTTPHandler) getTasks(rw http.ResponseWriter, r *http.Request) {
 
 	domains, totalCount, err := h.tasksService.GetTasks(ctx, queryParams.Limit, queryParams.Offset, queryParams.AuthorID)
 	if err != nil {
-		handler.ErrorResponse(err, "failed to get users")
+		handler.ErrorResponse(err, "failed to get tasks")
 		return
 	}
 
@@ -66,6 +69,8 @@ func getTasksDTOFromDomains(taskDomains []domain_task.Task) []getTasksResponseIt
 				ID:       taskDomain.Author.ID,
 				FullName: taskDomain.Author.FullName,
 			},
+			CreatedAt:   taskDomain.CreatedAt,
+			CompletedAt: taskDomain.CompletedAt,
 		})
 	}
 

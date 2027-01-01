@@ -12,7 +12,7 @@ import (
 type createTaskRequest struct {
 	Tittle      string  `json:"title"`
 	Description *string `json:"description"`
-	AuthorID    int64   `json:"authorId"`
+	AuthorID    int64   `json:"authorId" validate:"required"`
 }
 
 type createTaskResponse struct {
