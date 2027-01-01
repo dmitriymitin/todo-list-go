@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	domain_task "github.com/dmitriymitin/todo-list-go/internal/core/domain/task"
-	service_pagination "github.com/dmitriymitin/todo-list-go/internal/core/service"
+	core_service_pagination "github.com/dmitriymitin/todo-list-go/internal/core/service"
 )
 
 const (
@@ -19,7 +19,7 @@ func (s *TasksService) GetTasks(
 	offsetArg *int64,
 	authorId *int64,
 ) ([]domain_task.Task, int, error) {
-	limit, offset, err := service_pagination.NormalizeLimitOffset(
+	limit, offset, err := core_service_pagination.NormalizeLimitOffset(
 		limitArg,
 		offsetArg,
 		MaxTasksLimit,

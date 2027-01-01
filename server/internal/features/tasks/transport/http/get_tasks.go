@@ -2,7 +2,6 @@ package tasks_transport_http
 
 import (
 	"net/http"
-	"time"
 
 	domain_task "github.com/dmitriymitin/todo-list-go/internal/core/domain/task"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
@@ -16,18 +15,8 @@ type getTasksQueryParams struct {
 	AuthorID *int64 `form:"authorId"`
 }
 
-type getTasksResponseItemAuthor struct {
-	ID       int64  `json:"id"`
-	FullName string `json:"fullName"`
-}
-
 type getTasksResponseItem struct {
-	ID          int64                      `json:"id"`
-	Title       string                     `json:"title"`
-	Description string                     `json:"description"`
-	Author      getTasksResponseItemAuthor `json:"author"`
-	CreatedAt   time.Time                  `json:"createdAt"`
-	CompletedAt *time.Time                 `json:"completedAt"`
+	taskDtoCommonResponse
 }
 
 func (h *TasksHTTPHandler) getTasks(rw http.ResponseWriter, r *http.Request) {
@@ -62,15 +51,7 @@ func getTasksDTOFromDomains(taskDomains []domain_task.Task) []getTasksResponseIt
 
 	for _, taskDomain := range taskDomains {
 		taskDto = append(taskDto, getTasksResponseItem{
-			ID:          taskDomain.ID,
-			Title:       taskDomain.Title,
-			Description: taskDomain.Description,
-			Author: getTasksResponseItemAuthor{
-				ID:       taskDomain.Author.ID,
-				FullName: taskDomain.Author.FullName,
-			},
-			CreatedAt:   taskDomain.CreatedAt,
-			CompletedAt: taskDomain.CompletedAt,
+			getTaskDTOCommonFromDomain(taskDomain),
 		})
 	}
 
