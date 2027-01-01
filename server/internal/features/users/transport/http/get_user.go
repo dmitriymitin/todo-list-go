@@ -5,17 +5,13 @@ import (
 	"net/http"
 	"strconv"
 
-	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
 type getUserResponse struct {
-	ID          int64   `json:"id"`
-	RowVersion  int64   `json:"rowVersion"`
-	FullName    string  `json:"fullName"`
-	PhoneNumber *string `json:"phoneNumber"`
+	userDtoCommonResponse
 }
 
 func (h *UsersHTTPHandler) getUser(rw http.ResponseWriter, r *http.Request) {
@@ -25,10 +21,12 @@ func (h *UsersHTTPHandler) getUser(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke GetUser handler")
 
-	userIDParam := r.PathValue("id")
-	userID, err := strconv.Atoi(userIDParam)
+	userID, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		responseHandler.ErrorResponse(fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument), "invalid user id")
+		responseHandler.ErrorResponse(
+			fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument),
+			"invalid user id",
+		)
 		return
 	}
 
@@ -38,15 +36,8 @@ func (h *UsersHTTPHandler) getUser(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dto := getUserDTOFromDomain(user)
-	responseHandler.JsonResponse(dto, http.StatusOK)
-}
-
-func getUserDTOFromDomain(user domain_user.User) *getUserResponse {
-	return &getUserResponse{
-		ID:          user.ID,
-		RowVersion:  user.RowVersion,
-		FullName:    user.FullName,
-		PhoneNumber: user.PhoneNumber,
+	dto := getUserResponse{
+		getUserDTOCommonFromDomain(user),
 	}
+	responseHandler.JsonResponse(dto, http.StatusOK)
 }

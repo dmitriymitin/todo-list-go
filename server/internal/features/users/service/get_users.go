@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	domain_user "github.com/dmitriymitin/todo-list-go/internal/core/domain/user"
-	service_pagination "github.com/dmitriymitin/todo-list-go/internal/core/service"
+	core_service_pagination "github.com/dmitriymitin/todo-list-go/internal/core/service"
 )
 
 const MaxUsersLimit int64 = 100
@@ -16,7 +16,7 @@ func (s *UsersService) GetUsers(
 	limitArg *int64,
 	offsetArg *int64,
 ) ([]domain_user.User, int, error) {
-	limit, offset, err := service_pagination.NormalizeLimitOffset(
+	limit, offset, err := core_service_pagination.NormalizeLimitOffset(
 		limitArg,
 		offsetArg,
 		MaxUsersLimit,

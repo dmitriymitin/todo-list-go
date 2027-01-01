@@ -1,4 +1,4 @@
-package service_pagination
+package core_service_pagination
 
 import (
 	"fmt"

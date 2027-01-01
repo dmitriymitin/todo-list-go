@@ -15,10 +15,7 @@ type getUsersQueryParams struct {
 }
 
 type getUserResponseItem struct {
-	ID          int64   `json:"id"`
-	RowVersion  int64   `json:"rowVersion"`
-	FullName    string  `json:"fullName"`
-	PhoneNumber *string `json:"phoneNumber"`
+	userDtoCommonResponse
 }
 
 func (h *UsersHTTPHandler) getUsers(rw http.ResponseWriter, r *http.Request) {
@@ -51,12 +48,9 @@ func (h *UsersHTTPHandler) getUsers(rw http.ResponseWriter, r *http.Request) {
 func getUsersDTOFromDomains(userDomains []domain_user.User) []getUserResponseItem {
 	userDto := make([]getUserResponseItem, 0, len(userDomains))
 
-	for _, user := range userDomains {
+	for _, userDomain := range userDomains {
 		userDto = append(userDto, getUserResponseItem{
-			ID:          user.ID,
-			RowVersion:  user.RowVersion,
-			FullName:    user.FullName,
-			PhoneNumber: user.PhoneNumber,
+			getUserDTOCommonFromDomain(userDomain),
 		})
 	}
 
