@@ -31,6 +31,10 @@ func normalizeError(err error) error {
 				return fmt.Errorf("%w: %w", core_postgres_pool.ErrTasksAuthorForeignKeyViolation, err)
 			}
 
+			if pgErr.ConstraintName == "chk_tasks_completed_at" {
+				return fmt.Errorf("%w: %w", core_postgres_pool.ErrTasksCompletedAtCheckViolation, err)
+			}
+
 			return err
 		}
 	}

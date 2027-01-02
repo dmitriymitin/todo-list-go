@@ -29,10 +29,12 @@ func (h *UsersHTTPHandler) patchUser(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke PatchUser handler")
 
-	userIDParam := r.PathValue("id")
-	userID, err := strconv.Atoi(userIDParam)
+	userId, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		responseHandler.ErrorResponse(fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument), "invalid user id")
+		responseHandler.ErrorResponse(
+			fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument),
+			"invalid user id",
+		)
 		return
 	}
 
@@ -48,8 +50,8 @@ func (h *UsersHTTPHandler) patchUser(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userPatch := domainFromPatchUserDTO(request)
-	if err := h.usersService.PatchUser(ctx, int64(userID), queryParams.RowVersion, userPatch); err != nil {
+	dto := domainFromPatchUserDTO(request)
+	if err := h.usersService.PatchUser(ctx, userId, queryParams.RowVersion, dto); err != nil {
 		responseHandler.ErrorResponse(err, fmt.Sprintf("failed to patch user"))
 		return
 	}

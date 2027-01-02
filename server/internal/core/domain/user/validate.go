@@ -8,43 +8,6 @@ import (
 	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 )
 
-func fullNameValidate(fullName string) error {
-	if fullName != strings.TrimSpace(fullName) {
-		return fmt.Errorf("fullName must not contain leading or trailing whitespace: %w", core_errors.ErrInvalidArgument)
-	}
-
-	fullNameLen := len([]rune(fullName))
-	if fullNameLen < 2 || fullNameLen > 100 {
-		return fmt.Errorf("invalid `FullName` len: %d %w", fullNameLen, core_errors.ErrInvalidArgument)
-	}
-
-	return nil
-}
-
-var phoneNumberPattern = regexp.MustCompile(`^\+[1-9][0-9]{1,14}$`)
-
-func phoneNumberValidate(phoneNumber string) error {
-	if !phoneNumberPattern.MatchString(phoneNumber) {
-		return fmt.Errorf("invalid phoneNumber format: %w", core_errors.ErrInvalidArgument)
-	}
-
-	return nil
-}
-
-func (u *User) Validate() error {
-	if err := fullNameValidate(u.FullName); err != nil {
-		return err
-	}
-
-	if u.PhoneNumber != nil {
-		if err := phoneNumberValidate(*u.PhoneNumber); err != nil {
-			return err
-		}
-	}
-
-	return nil
-}
-
 func (u *UserCreate) Validate() error {
 	if err := fullNameValidate(u.FullName); err != nil {
 		return err
@@ -74,6 +37,29 @@ func (u *UserPatch) Validate() error {
 		if err := phoneNumberValidate(*u.PhoneNumber.Value); err != nil {
 			return err
 		}
+	}
+
+	return nil
+}
+
+func fullNameValidate(fullName string) error {
+	if fullName != strings.TrimSpace(fullName) {
+		return fmt.Errorf("fullName must not contain leading or trailing whitespace: %w", core_errors.ErrInvalidArgument)
+	}
+
+	fullNameLen := len([]rune(fullName))
+	if fullNameLen < 2 || fullNameLen > 100 {
+		return fmt.Errorf("invalid `FullName` len: %d %w", fullNameLen, core_errors.ErrInvalidArgument)
+	}
+
+	return nil
+}
+
+var phoneNumberPattern = regexp.MustCompile(`^\+[1-9][0-9]{1,14}$`)
+
+func phoneNumberValidate(phoneNumber string) error {
+	if !phoneNumberPattern.MatchString(phoneNumber) {
+		return fmt.Errorf("invalid phoneNumber format: %w", core_errors.ErrInvalidArgument)
 	}
 
 	return nil
