@@ -17,15 +17,14 @@ func (h *UsersHTTPHandler) deleteUser(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke DeleteUser handler")
 
-	userIDParam := r.PathValue("id")
-	userID, err := strconv.Atoi(userIDParam)
+	userId, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		responseHandler.ErrorResponse(fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument), "invalid user id")
 		return
 	}
 
-	if err := h.usersService.DeleteUser(ctx, int64(userID)); err != nil {
-		responseHandler.ErrorResponse(err, fmt.Sprintf("failed delete user %d", userID))
+	if err := h.usersService.DeleteUser(ctx, userId); err != nil {
+		responseHandler.ErrorResponse(err, fmt.Sprintf("failed delete user %d", userId))
 		return
 	}
 

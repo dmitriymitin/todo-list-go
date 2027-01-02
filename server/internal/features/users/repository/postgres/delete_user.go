@@ -32,7 +32,11 @@ func (r *UsersRepository) DeleteUser(ctx context.Context, userID int64) error {
 	}
 
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("user with id='%d': %w", userID, core_errors.ErrNotFound)
+		return fmt.Errorf(
+			"user with id='%d': %w",
+			userID,
+			core_errors.ErrNotFound,
+		)
 	}
 
 	return nil
