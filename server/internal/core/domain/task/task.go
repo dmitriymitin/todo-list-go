@@ -8,6 +8,7 @@ import (
 
 type Task struct {
 	ID          int64
+	RowVersion  int64
 	Title       string
 	Description string
 	Author      TaskAuthor

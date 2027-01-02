@@ -8,6 +8,7 @@ import (
 
 type taskModel struct {
 	ID             int64      `db:"id"`
+	RowVersion     int64      `db:"row_version"`
 	Title          string     `db:"title"`
 	Description    string     `db:"description"`
 	AuthorID       int64      `db:"author_id"`
@@ -19,6 +20,7 @@ type taskModel struct {
 func (m taskModel) toDomain() domain_task.Task {
 	return domain_task.Task{
 		ID:          m.ID,
+		RowVersion:  m.RowVersion,
 		Title:       m.Title,
 		Description: m.Description,
 		Author: domain_task.TaskAuthor{
