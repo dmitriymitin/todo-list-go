@@ -15,7 +15,7 @@ func (r *TasksRepository) GetTask(ctx context.Context, taskId int64) (domain_tas
 	defer cancel()
 
 	query := `
-	SELECT t.id, t.title, t.description, t.created_at, t.completed_at,
+	SELECT t.id, t.row_version, t.title, t.description, t.created_at, t.completed_at,
 	t.author_id, u.full_name as author_full_name
 	FROM todoapp.tasks t
 	JOIN todoapp.users u ON u.id = t.author_id
