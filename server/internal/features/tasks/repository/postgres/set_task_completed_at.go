@@ -31,7 +31,7 @@ func (r *TasksRepository) SetTaskCompletedAt(ctx context.Context, taskId int64, 
 	}
 
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("task no found with id %s: %w", taskId, core_errors.ErrNotFound)
+		return fmt.Errorf("task no found with id %d: %w", taskId, core_errors.ErrNotFound)
 	}
 
 	return nil

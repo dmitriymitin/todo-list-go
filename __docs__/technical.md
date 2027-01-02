@@ -30,9 +30,8 @@ REST API для управления пользователями и задач�
 ### Запросы
 
 - `POST api/v1/tasks` — создать задачу для существующего пользователя.
-- `GET api/v1/tasks` — получить список задач с опциональной пагинацией (`limit`, `offset`).
+- `GET api/v1/tasks` — получить список задач с опциональной пагинацией (`limit`, `offset`) и фильтрации по `author_id`.
 - `GET api/v1/tasks/{id}` — получить задачу по ID.
-- `GET api/v1/users/{id}/tasks` — получить задачи конкретного пользователя.
 - `DELETE api/v1/tasks/{id}` — удалить задачу.
 - `PATCH api/v1/tasks/{id}` — изменить заголовок задачи, её описание, её автора или все поля.
 - `PATCH api/v1/tasks/{id}/complete` — отметить задачу выполненной.
@@ -53,8 +52,8 @@ REST API для управления пользователями и задач�
 
 - Если `completedAt` равно `null`, задача считается невыполненной.
 - Если `completedAt` содержит время, задача считается выполненной. Время завершения должно быть не раньше `createdAt`.
-- При успешном вызове `PATCH api/v1/tasks/{id}:complete` приложение записывает время завершения в `completedAt`.
-- Запрос `PATCH api/v1/tasks/{id}:uncomplete` сбрасывает `completedAt` в `null`.
+- При успешном вызове `PATCH api/v1/tasks/{id}/complete` приложение записывает время завершения в `completedAt`.
+- Запрос `PATCH api/v1/tasks/{id}/uncomplete` сбрасывает `completedAt` в `null`.
 
 ## Статистика по задачам
 
