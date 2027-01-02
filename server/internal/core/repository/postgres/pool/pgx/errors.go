@@ -24,6 +24,15 @@ func normalizeError(err error) error {
 		case pgerrcode.RestrictViolation:
 			return fmt.Errorf("%w: %w", core_postgres_pool.ErrRestrictViolation, err)
 
+		case pgerrcode.CheckViolation:
+			err := fmt.Errorf("%w: %w", core_postgres_pool.ErrCheckViolation, err)
+
+			if pgErr.ConstraintName == "chk_tasks_completed_at" {
+				return fmt.Errorf("%w: %w", core_postgres_pool.ErrTasksCompletedAtCheckViolation, err)
+			}
+
+			return err
+
 		case pgerrcode.ForeignKeyViolation:
 			err := fmt.Errorf("%w: %w", core_postgres_pool.ErrForeignKeyViolation, err)
 

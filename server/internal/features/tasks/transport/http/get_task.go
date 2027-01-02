@@ -12,6 +12,7 @@ import (
 
 type getTaskResponse struct {
 	taskDtoCommonResponse
+	RowVersion int64 `json:"rowVersion"`
 }
 
 func (h *TasksHTTPHandler) getTask(rw http.ResponseWriter, r *http.Request) {
@@ -37,7 +38,8 @@ func (h *TasksHTTPHandler) getTask(rw http.ResponseWriter, r *http.Request) {
 	}
 
 	dto := getTaskResponse{
-		getTaskDTOCommonFromDomain(domain),
+		taskDtoCommonResponse: getTaskDTOCommonFromDomain(domain),
+		RowVersion:            domain.RowVersion,
 	}
 	responseHandler.JsonResponse(dto, http.StatusOK)
 }

@@ -41,7 +41,7 @@ func (h *TasksHTTPHandler) createTask(rw http.ResponseWriter, r *http.Request) {
 	response := createTaskResponse{
 		ID: taskId,
 	}
-	responseHandler.JsonResponse(response, http.StatusOK)
+	responseHandler.JsonResponse(response, http.StatusCreated)
 }
 
 func domainFromCreateTaskDTO(dto createTaskRequest) domain_task.TaskCreate {
