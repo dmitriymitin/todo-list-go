@@ -5,15 +5,17 @@ import (
 	"time"
 )
 
+type Executor interface {
+	Exec(ctx context.Context, query string, args ...any) (CommandTag, error)
+	Query(ctx context.Context, query string, args ...any) (Rows, error)
+	QueryRow(ctx context.Context, query string, args ...any) Row
+}
+
 type Pool interface {
-	Begin(ctx context.Context) (Tx, error)
+	Executor
+
 	BeginTx(ctx context.Context, txOptions TxOptions) (Tx, error)
 	Close()
-
-	Query(ctx context.Context, sql string, args ...any) (Rows, error)
-	QueryRow(ctx context.Context, sql string, args ...any) Row
-	Exec(ctx context.Context, sql string, arguments ...any) (CommandTag, error)
-
 	GetOptTimeout() time.Duration
 }
 
@@ -37,35 +39,4 @@ type Rows interface {
 
 type CommandTag interface {
 	RowsAffected() int64
-}
-
-type Tx interface {
-	Query(ctx context.Context, sql string, args ...any) (Rows, error)
-	QueryRow(ctx context.Context, sql string, args ...any) Row
-	Exec(ctx context.Context, sql string, args ...any) (CommandTag, error)
-
-	Begin(ctx context.Context) (Tx, error)
-	Commit(ctx context.Context) error
-	Rollback(ctx context.Context) error
-}
-
-type TxIsoLevel string
-
-const (
-	Serializable    TxIsoLevel = "serializable"
-	RepeatableRead  TxIsoLevel = "repeatable read"
-	ReadCommitted   TxIsoLevel = "read committed"
-	ReadUncommitted TxIsoLevel = "read uncommitted"
-)
-
-type TxAccessMode string
-
-const (
-	ReadWrite TxAccessMode = "read write"
-	ReadOnly  TxAccessMode = "read only"
-)
-
-type TxOptions struct {
-	IsoLevel   TxIsoLevel
-	AccessMode TxAccessMode
 }

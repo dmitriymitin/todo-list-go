@@ -20,9 +20,9 @@ func (r *UsersRepository) DeleteUser(ctx context.Context, userID int64) error {
 
 	cmdTag, err := r.pool.Exec(ctx, query, userID)
 	if err != nil {
-		if errors.Is(err, core_postgres_pool.ErrForeignKeyViolation) {
+		if errors.Is(err, core_postgres_pool.ErrRestrictViolation) {
 			return fmt.Errorf(
-				"cannot delete user %d because they still have tasks: %w",
+				"cannot delete user %d because they are referenced by other records: %w",
 				userID,
 				core_errors.ErrConflict,
 			)
@@ -32,7 +32,11 @@ func (r *UsersRepository) DeleteUser(ctx context.Context, userID int64) error {
 	}
 
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("user with id='%d': %w", userID, core_errors.ErrNotFound)
+		return fmt.Errorf(
+			"user with id='%d': %w",
+			userID,
+			core_errors.ErrNotFound,
+		)
 	}
 
 	return nil

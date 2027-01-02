@@ -9,42 +9,42 @@ import (
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
-type CreateUserRequest struct {
+type createUserRequest struct {
 	FullName    string  `json:"fullName"`
 	PhoneNumber *string `json:"phoneNumber"`
 }
 
-type CreateUserResponse struct {
+type createUserResponse struct {
 	ID int64 `json:"id"`
 }
 
-func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
+func (h *UsersHTTPHandler) createUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHandler(log, rw)
 
 	log.Debug("invoke CreateUser handler")
 
-	var request CreateUserRequest
-	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
+	var req createUserRequest
+	if err := core_http_request.DecodeAndValidateRequest(r, &req); err != nil {
 		responseHandler.ErrorResponse(err, "failed to decode and validate create user request")
 		return
 	}
 
-	userId, err := h.usersService.CreateUser(ctx, domainFromCreateUserDTO(request))
+	userId, err := h.usersService.CreateUser(ctx, domainFromCreateUserDTO(req))
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create user")
 		return
 	}
 
-	var response = CreateUserResponse{
+	var response = createUserResponse{
 		ID: userId,
 	}
 	responseHandler.JsonResponse(&response, http.StatusCreated)
 }
 
-func domainFromCreateUserDTO(dto CreateUserRequest) domain_user.UserCreateInput {
-	return domain_user.UserCreateInput{
+func domainFromCreateUserDTO(dto createUserRequest) domain_user.UserCreate {
+	return domain_user.UserCreate{
 		FullName:    dto.FullName,
 		PhoneNumber: dto.PhoneNumber,
 	}

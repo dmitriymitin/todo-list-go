@@ -9,7 +9,7 @@ type User struct {
 	PhoneNumber *string
 }
 
-type UserCreateInput struct {
+type UserCreate struct {
 	FullName    string
 	PhoneNumber *string
 }
