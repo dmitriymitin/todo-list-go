@@ -31,5 +31,4 @@ type TaskPatch struct {
 	AuthorID    domain.Optional[int64]
 	Title       domain.Optional[string]
 	Description domain.Optional[string]
-	CompletedAt domain.Optional[time.Time]
 }

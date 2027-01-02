@@ -3,10 +3,9 @@ package users_transport_http
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 
-	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
+	core_http_request "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/request"
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
@@ -17,9 +16,9 @@ func (h *UsersHTTPHandler) deleteUser(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke DeleteUser handler")
 
-	userId, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	userId, err := core_http_request.ParsePathID(r, "id")
 	if err != nil {
-		responseHandler.ErrorResponse(fmt.Errorf("parse user id: %v %w", err, core_errors.ErrInvalidArgument), "invalid user id")
+		responseHandler.ErrorResponse(err, "invalid user id")
 		return
 	}
 

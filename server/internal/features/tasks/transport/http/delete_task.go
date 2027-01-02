@@ -3,10 +3,9 @@ package tasks_transport_http
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 
-	core_errors "github.com/dmitriymitin/todo-list-go/internal/core/errors"
 	core_logger "github.com/dmitriymitin/todo-list-go/internal/core/logger"
+	core_http_request "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/request"
 	core_http_response "github.com/dmitriymitin/todo-list-go/internal/core/transport/http/response"
 )
 
@@ -17,12 +16,9 @@ func (h *TasksHTTPHandler) deleteTask(rw http.ResponseWriter, r *http.Request) {
 
 	log.Debug("invoke DeleteTask handler")
 
-	taskId, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	taskId, err := core_http_request.ParsePathID(r, "id")
 	if err != nil {
-		responseHandler.ErrorResponse(
-			fmt.Errorf("parse task id: %v %w", err, core_errors.ErrInvalidArgument),
-			"invalid task id",
-		)
+		responseHandler.ErrorResponse(err, "invalid task id")
 		return
 	}
 
